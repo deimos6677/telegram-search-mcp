@@ -1,11 +1,12 @@
 import { existsSync } from 'node:fs'
+import { delimiter } from 'node:path'
 import { homedir } from 'node:os'
 import { dirname, isAbsolute, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import type { DbBuildStats } from './db.ts'
-import { buildIntelDb, loadIntelConfig, writeIndex } from './db.ts'
-import type { FileReport } from './detect.ts'
+import { buildIntelDb, hasMessages, loadIntelConfig, openWritable, writeIndex } from './db.ts'
+import type { FileReport, SeenFiles } from './detect.ts'
 import { collectFromPaths } from './detect.ts'
 
 /** Repo root, so default paths work no matter which directory an MCP client starts the server from. */
@@ -42,6 +43,7 @@ export function ensureDemoDb(): string {
 }
 
 export interface ImportReport {
+  watching?: string[]
   db: string
   added: number
   already_indexed: number
@@ -50,27 +52,94 @@ export interface ImportReport {
   hint?: string
 }
 
+function seenTracker(dbPath: string, skipUnchanged: boolean): SeenFiles & { pending: Array<[string, number, number]> } {
+  const known = new Map<string, string>()
+  if (skipUnchanged && existsSync(dbPath)) {
+    const db = openWritable(dbPath)
+    try {
+      for (const r of db.prepare('SELECT path, size, mtime FROM seen_files').all() as Array<{ path: string, size: number, mtime: number }>)
+        known.set(r.path, `${r.size}:${r.mtime}`)
+    }
+    finally {
+      db.close()
+    }
+  }
+  const pending: Array<[string, number, number]> = []
+  return {
+    pending,
+    isSeen: (path, size, mtime) => known.get(path) === `${size}:${mtime}`,
+    mark: (path, size, mtime) => {
+      pending.push([path, size, mtime])
+    },
+  }
+}
+
+function saveWatchState(dbPath: string, opts: { seen?: Array<[string, number, number]>, watch?: string[], clearSeen?: boolean, synced?: boolean }) {
+  const db = openWritable(dbPath)
+  try {
+    db.exec('BEGIN')
+    if (opts.clearSeen)
+      db.exec('DELETE FROM seen_files')
+    const putSeen = db.prepare('INSERT OR REPLACE INTO seen_files (path, size, mtime) VALUES (?, ?, ?)')
+    for (const [p, size, mtime] of opts.seen ?? [])
+      putSeen.run(p, size, mtime)
+    const putWatch = db.prepare('INSERT OR IGNORE INTO watch_paths (path, added_at) VALUES (?, ?)')
+    for (const p of opts.watch ?? [])
+      putWatch.run(p, new Date().toISOString())
+    if (opts.synced)
+      db.prepare('INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)').run('last_sync', new Date().toISOString())
+    db.exec('COMMIT')
+  }
+  finally {
+    db.close()
+  }
+}
+
+/** Folders watched for new exports: those saved with `import --watch` / `import_exports {watch: true}` plus RECEIPTS_WATCH. */
+export function watchedPaths(dbPath: string): string[] {
+  const fromEnv = (process.env.RECEIPTS_WATCH ?? '').split(delimiter).map(s => s.trim()).filter(Boolean).map(expandPath)
+  const fromDb: string[] = []
+  if (existsSync(dbPath)) {
+    const db = openWritable(dbPath)
+    try {
+      fromDb.push(...(db.prepare('SELECT path FROM watch_paths ORDER BY path').all() as Array<{ path: string }>).map(r => r.path))
+    }
+    finally {
+      db.close()
+    }
+  }
+  return [...new Set([...fromDb, ...fromEnv])]
+}
+
 /** Detects formats under the given files/folders/zips and merges (or replaces) them into the index. */
-export function importExports(dbPath: string, paths: string[], options: { replace?: boolean, configPath?: string } = {}): ImportReport {
+export function importExports(dbPath: string, paths: string[], options: { replace?: boolean, watch?: boolean, configPath?: string } = {}): ImportReport {
   const config = loadIntelConfig(options.configPath)
   const ctx = { chats: config.chats, excludedChats: config.excludedChats, names: {} }
-  const { rows, files } = collectFromPaths(paths.map(expandPath), ctx)
+  const abs = paths.map(expandPath)
+  const seen = seenTracker(dbPath, false)
+  const { rows, files } = collectFromPaths(abs, ctx, seen)
+  const watching = options.watch ? abs.filter(p => existsSync(p)) : undefined
   if (!rows.length) {
+    if (watching?.length)
+      saveWatchState(dbPath, { watch: watching, seen: seen.pending })
     const html = files.some(f => f.format === 'telegram-html')
     return {
       db: dbPath,
+      ...(watching ? { watching } : {}),
       added: 0,
       already_indexed: 0,
       files,
       totals: { tgMessages: 0, discordMessages: 0, waMessages: 0, xMessages: 0, totalMessages: 0 },
       hint: html
         ? 'Telegram exported HTML. Re-export with Format: JSON (Telegram Desktop -> chat -> ... -> Export chat history).'
-        : 'No chat exports found. Supported: Telegram Desktop JSON (result.json), DiscordChatExporter JSON, WhatsApp "Export chat" .txt or .zip, X posts-<handle>.json. Nothing was changed.',
+        : `No chat exports found${watching?.length ? ' yet; the folder is now watched and new exports will be picked up automatically' : ''}. Supported: Telegram Desktop JSON (result.json), DiscordChatExporter JSON, WhatsApp "Export chat" .txt or .zip, X posts-<handle>.json.`,
     }
   }
   const { added, skipped, stats } = writeIndex(dbPath, rows, options.replace ? 'replace' : 'merge')
+  saveWatchState(dbPath, { seen: seen.pending, watch: watching, clearSeen: options.replace, synced: true })
   return {
     db: dbPath,
+    ...(watching ? { watching } : {}),
     added,
     already_indexed: skipped,
     files,
@@ -82,4 +151,32 @@ export function importExports(dbPath: string, paths: string[], options: { replac
       totalMessages: stats.totalMessages,
     },
   }
+}
+
+export interface SyncReport {
+  watched: string[]
+  new_or_changed_files: number
+  added: number
+  files: FileReport[]
+  at: string
+}
+
+/**
+ * Re-checks watched folders and imports only files that are new or changed since last time.
+ * Cheap when nothing changed (one stat per file), so the MCP server can call it before answering.
+ */
+export function syncWatched(dbPath: string, options: { configPath?: string } = {}): SyncReport | null {
+  const watched = watchedPaths(dbPath)
+  if (!watched.length)
+    return null
+  const config = loadIntelConfig(options.configPath)
+  const ctx = { chats: config.chats, excludedChats: config.excludedChats, names: {} }
+  const seen = seenTracker(dbPath, true)
+  const { rows, files } = collectFromPaths(watched.filter(p => existsSync(p)), ctx, seen)
+  let added = 0
+  if (rows.length)
+    added = writeIndex(dbPath, rows, 'merge').added
+  if (rows.length || hasMessages(dbPath) || seen.pending.length)
+    saveWatchState(dbPath, { seen: seen.pending, synced: true })
+  return { watched, new_or_changed_files: seen.pending.length, added, files: files.filter(f => f.messages > 0 || f.format !== 'unsupported'), at: new Date().toISOString() }
 }

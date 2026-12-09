@@ -9,6 +9,7 @@ When the user asks what was said, decided or promised in their chats, follow thi
 
 0. **Right data?** If `db_stats` reports DEMO MODE but the user is asking about their *own* chats, ask where their
    export files are (often the Downloads folder) and call `import_exports` with that path first.
+   If they want it kept up to date, pass `watch: true` (new exports in that folder are then imported automatically).
 1. **Look, don't remember.** Call `db_stats` if you are unsure what is indexed. Then call `search_messages`.
    Try 2–3 phrasings, including other languages (the chats mix English and Chinese).
 2. **Read the thread.** Call `read_context` on the best hits. The first hit is often a question or an outdated

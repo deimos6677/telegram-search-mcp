@@ -278,7 +278,33 @@ const SCHEMA = `
   CREATE INDEX IF NOT EXISTS idx_messages_ts ON messages(timestamp DESC);
   CREATE INDEX IF NOT EXISTS idx_messages_reply ON messages(chat_id, reply_to_id);
   CREATE VIRTUAL TABLE IF NOT EXISTS messages_fts USING fts5(seg, sender, chat, tokenize = 'unicode61');
+  CREATE TABLE IF NOT EXISTS watch_paths (path TEXT PRIMARY KEY, added_at TEXT NOT NULL);
+  CREATE TABLE IF NOT EXISTS seen_files (path TEXT PRIMARY KEY, size INTEGER NOT NULL, mtime INTEGER NOT NULL);
 `
+
+/** Opens (and creates if needed) the index for writing. */
+export function openWritable(dbPath: string): DatabaseSync {
+  mkdirSync(dirname(dbPath), { recursive: true })
+  const db = new DatabaseSync(dbPath)
+  db.exec(SCHEMA)
+  return db
+}
+
+/** True when the index exists and holds at least one message. */
+export function hasMessages(dbPath: string): boolean {
+  if (!existsSync(dbPath))
+    return false
+  const db = new DatabaseSync(dbPath, { readOnly: true })
+  try {
+    return Boolean(db.prepare('SELECT 1 FROM messages LIMIT 1').get())
+  }
+  catch {
+    return false
+  }
+  finally {
+    db.close()
+  }
+}
 
 function computeStats(db: DatabaseSync): DbBuildStats {
   const counts: Record<SourceCode, number> = { tg: 0, x: 0, discord: 0, wa: 0 }
@@ -309,10 +335,8 @@ function computeStats(db: DatabaseSync): DbBuildStats {
 export function writeIndex(dbPath: string, input: MessageRow[], mode: 'replace' | 'merge'): { added: number, skipped: number, stats: DbBuildStats } {
   const rows = dedupeRows(input)
   rows.sort((a, b) => a.timestamp - b.timestamp || a.chatId.localeCompare(b.chatId) || a.msgId.localeCompare(b.msgId, 'en', { numeric: true }))
-  mkdirSync(dirname(dbPath), { recursive: true })
-  const db = new DatabaseSync(dbPath)
+  const db = openWritable(dbPath)
   try {
-    db.exec(SCHEMA)
     const insertMsg = db.prepare(`
       INSERT OR IGNORE INTO messages (source, chat_id, chat_name, msg_id, sender_id, sender_name, timestamp, reply_to_id, text, url)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)

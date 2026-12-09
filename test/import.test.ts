@@ -156,3 +156,67 @@ test('MCP server starts with zero config in demo mode, then imports the user\'s 
     await rm(dir, { recursive: true, force: true })
   }
 })
+
+test('watched folders: new and re-exported files are picked up, unchanged files are not re-read', async () => {
+  const { syncWatched } = await import('../src/import.ts')
+  const dir = await mkdtemp(join(tmpdir(), 'receipts-watch-'))
+  const inbox = join(dir, 'Drive', 'WhatsApp exports')
+  const db = join(dir, 'intel.db')
+  try {
+    await mkdir(inbox, { recursive: true })
+    const first = importExports(db, [inbox], { watch: true })
+    assert.deepEqual(first.watching, [inbox])
+    assert.match(first.hint ?? '', /watched/)
+
+    // the phone drops an export into the synced folder
+    const chat = await readFile(join(FX, 'whatsapp', 'WhatsApp Chat with Study Group.txt'), 'utf8')
+    await writeFile(join(inbox, 'WhatsApp Chat with Study Group.txt'), chat)
+    const s1 = syncWatched(db)!
+    assert.equal(s1.added, 3)
+    assert.equal(syncWatched(db)!.new_or_changed_files, 0, 'unchanged file is skipped')
+
+    // a week later: re-exported (full history + 1 new message), saved as "(1)" next to the old one
+    await writeFile(join(inbox, 'WhatsApp Chat with Study Group (1).txt'), `${chat}12/2/26, 8:00 AM - Leo: Slides are final, sending tonight\n`)
+    const s2 = syncWatched(db)!
+    assert.equal(s2.new_or_changed_files, 1)
+    assert.equal(s2.added, 1, 'only the new message is added; the rest are duplicates of the same chat')
+    assert.equal(queryIntelDb(db, { query: 'slides final' }).hits[0].chat_name, 'Study Group')
+  }
+  finally {
+    await rm(dir, { recursive: true, force: true })
+  }
+})
+
+test('MCP: watching a folder makes a newly dropped export searchable on the next question', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'receipts-mcp-watch-'))
+  const inbox = join(dir, 'inbox')
+  await mkdir(inbox)
+  const env = Object.fromEntries(Object.entries(process.env).filter((e): e is [string, string] => e[1] !== undefined))
+  delete env.TG_INTEL_WIKI_DIR
+  const transport = new StdioClientTransport({
+    command: process.execPath,
+    args: [join(process.cwd(), 'bin/receipts.mjs'), 'mcp'],
+    env: { ...env, TG_INTEL_DB: join(dir, 'mine.db'), RECEIPTS_SYNC_SECONDS: '0' },
+  })
+  const client = new Client({ name: 'receipts-watch-test', version: '0.3.0' })
+  try {
+    await client.connect(transport)
+    const call = async (name: string, args: Record<string, unknown> = {}) =>
+      JSON.parse(((await client.callTool({ name, arguments: args })).content as Array<{ text: string }>)[0].text)
+
+    const imported = await call('import_exports', { paths: [inbox], watch: true })
+    assert.deepEqual(imported.watching, [inbox])
+    assert.match((await call('db_stats')).index, /DEMO MODE/, 'still demo until real messages arrive')
+
+    await cp(join(FX, 'discord', 'general.json'), join(inbox, 'deploys.json'))
+    const hits = await call('search_messages', { query: 'migration timeout' })
+    assert.equal(hits.hits[0].chat_id, 'dc:900000000000000010')
+    const stats = await call('db_stats')
+    assert.match(stats.index, /user data/)
+    assert.deepEqual(stats.sync.watched_folders, [inbox])
+  }
+  finally {
+    await client.close()
+    await rm(dir, { recursive: true, force: true })
+  }
+})

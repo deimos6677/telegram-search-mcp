@@ -6,31 +6,53 @@ import { z } from 'zod'
 
 import {
   getIntelDbStats,
+  hasMessages,
   listRecentMessages,
   queryIntelDb,
   readMessageContext,
   readWikiNote,
   searchWiki,
 } from './db.ts'
-import { ensureDemoDb, importExports, userDbPath } from './import.ts'
+import type { SyncReport } from './import.ts'
+import { ensureDemoDb, importExports, syncWatched, userDbPath } from './import.ts'
 import { verifyCitations } from './verify.ts'
 
 const wikiDir = process.env.TG_INTEL_WIKI_DIR ?? ''
 const allowImport = process.env.RECEIPTS_ALLOW_IMPORT !== '0'
 
-// Zero-config start: use your index if it exists; otherwise fall back to the synthetic demo data,
-// so a fresh install can be tried immediately and real exports can be added later with import_exports.
+// Zero-config start: search the user's index once it has messages; until then, serve the synthetic demo
+// so a fresh install can be tried immediately. Watched folders are re-checked (at most every
+// RECEIPTS_SYNC_SECONDS, default 60) before answering, so new exports show up without any manual step.
 const userDb = userDbPath()
-let dbPath = userDb
-let demoMode = false
-if (!existsSync(userDb)) {
-  if (process.env.TG_INTEL_DB && !allowImport) {
-    console.error(`failed to find SQLite db at ${userDb}`)
-    process.exit(1)
-  }
-  dbPath = ensureDemoDb()
-  demoMode = true
+if (process.env.TG_INTEL_DB && !allowImport && !existsSync(userDb)) {
+  console.error(`failed to find SQLite db at ${userDb}`)
+  process.exit(1)
 }
+const syncEveryMs = Math.max(0, Number(process.env.RECEIPTS_SYNC_SECONDS ?? 60)) * 1000
+let lastSyncAt = 0
+let lastSync: SyncReport | null = null
+let lastSyncError: string | undefined
+
+function maybeSync() {
+  if (!allowImport || Date.now() - lastSyncAt < syncEveryMs)
+    return
+  lastSyncAt = Date.now()
+  try {
+    lastSync = syncWatched(userDb) ?? lastSync
+    lastSyncError = undefined
+  }
+  catch (error) {
+    lastSyncError = (error as Error).message
+  }
+}
+
+function currentDb(): { path: string, demo: boolean } {
+  maybeSync()
+  if (hasMessages(userDb))
+    return { path: userDb, demo: false }
+  return { path: ensureDemoDb(), demo: true }
+}
+const db = () => currentDb().path
 
 const server = new McpServer({ name: 'receipts', version: '0.3.0' })
 
@@ -57,7 +79,7 @@ server.tool(
     limit: z.number().int().min(1).max(100).optional().describe('Maximum hits (default 25)'),
   },
   READ_ONLY,
-  async ({ query, source, chat, sender, days, limit }) => json(queryIntelDb(dbPath, { query, source, chat, sender, days, limit })),
+  async ({ query, source, chat, sender, days, limit }) => json(queryIntelDb(db(), { query, source, chat, sender, days, limit })),
 )
 
 server.tool(
@@ -72,7 +94,7 @@ server.tool(
   },
   READ_ONLY,
   async ({ chat_id, message_id, before, after }) => {
-    const ctx = readMessageContext(dbPath, { chat_id, message_id, before, after })
+    const ctx = readMessageContext(db(), { chat_id, message_id, before, after })
     if (!ctx) {
       return {
         content: [{ type: 'text', text: `message not found: ${chat_id}/${message_id}` }],
@@ -94,7 +116,7 @@ server.tool(
     limit: z.number().int().min(1).max(100).optional().describe('Maximum messages (default 30)'),
   },
   READ_ONLY,
-  async ({ source, chat, days, limit }) => json(listRecentMessages(dbPath, { source, chat, days, limit })),
+  async ({ source, chat, days, limit }) => json(listRecentMessages(db(), { source, chat, days, limit })),
 )
 
 server.tool(
@@ -102,12 +124,18 @@ server.tool(
   'What is indexed (demo data or the user\'s own): message counts per platform, date coverage, busiest chats, and the timezone used for all dates. Call first when unsure what data exists.',
   {},
   READ_ONLY,
-  async () => json({
-    index: demoMode
-      ? `DEMO MODE: synthetic sample data (fictional team "Lumen"). ${allowImport ? 'To search the user\'s own chats, ask for their export files and call import_exports.' : ''}`
-      : `user data (${dbPath})`,
-    ...getIntelDbStats(dbPath),
-  }),
+  async () => {
+    const cur = currentDb()
+    return json({
+      index: cur.demo
+        ? `DEMO MODE: synthetic sample data (fictional team "Lumen"). ${allowImport ? 'To search the user\'s own chats, ask where their export files are and call import_exports (watch: true keeps that folder in sync).' : ''}`
+        : `user data (${cur.path})`,
+      sync: allowImport
+        ? { watched_folders: lastSync?.watched ?? [], last_checked: lastSync?.at ?? null, last_added: lastSync?.added ?? 0, ...(lastSyncError ? { error: lastSyncError } : {}) }
+        : 'disabled (RECEIPTS_ALLOW_IMPORT=0)',
+      ...getIntelDbStats(cur.path),
+    })
+  },
 )
 
 server.tool(
@@ -128,7 +156,7 @@ server.tool(
     })).min(1).max(50),
   },
   READ_ONLY,
-  async ({ citations }) => json(verifyCitations(dbPath, citations)),
+  async ({ citations }) => json(verifyCitations(db(), citations)),
 )
 
 if (allowImport) {
@@ -138,19 +166,18 @@ if (allowImport) {
     + '(e.g. "~/Downloads" or "C:\\Users\\me\\Downloads\\WhatsApp Chat - Family.zip"); formats are detected automatically: '
     + 'Telegram Desktop JSON (result.json), DiscordChatExporter JSON, WhatsApp "Export chat" .txt/.zip, X posts-<handle>.json. '
     + 'Merges by default (re-importing is safe: duplicates are skipped). Only writes the local index; never contacts any chat service. '
+    + 'Use watch: true when the user wants it kept up to date (e.g. their Downloads or a cloud-drive folder their phone exports to). '
     + 'After the first import the demo data is no longer searched.',
     {
       paths: z.array(z.string().min(1)).min(1).max(50).describe('Files, folders or .zip archives; ~ is expanded'),
       replace: z.boolean().optional().describe('true = the index becomes exactly these exports (default false = merge)'),
+      watch: z.boolean().optional().describe('true = keep watching these folders: new or re-exported files are imported automatically before each answer'),
     },
     { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-    async ({ paths, replace }) => {
+    async ({ paths, replace, watch }) => {
       try {
-        const report = importExports(userDb, paths, { replace })
-        if (report.added > 0 || existsSync(userDb)) {
-          dbPath = userDb
-          demoMode = false
-        }
+        const report = importExports(userDb, paths, { replace, watch })
+        lastSyncAt = Date.now()
         return json(report)
       }
       catch (error) {
@@ -220,4 +247,5 @@ if (wikiDir && existsSync(wikiDir)) {
 }
 
 await server.connect(new StdioServerTransport())
-console.error(`receipts MCP ready: db=${dbPath}${demoMode ? ' (demo data)' : ''} wiki=${wikiDir || 'none'}`)
+const started = currentDb()
+console.error(`receipts MCP ready: db=${started.path}${started.demo ? ' (demo data)' : ''} wiki=${wikiDir || 'none'}`)

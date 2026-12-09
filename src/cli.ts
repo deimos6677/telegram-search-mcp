@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 
 import type { SourceFilter } from './db.ts'
 import { buildIntelDb, getIntelDbStats, queryIntelDb, readMessageContext } from './db.ts'
-import { importExports, userDbPath } from './import.ts'
+import { importExports, syncWatched, userDbPath } from './import.ts'
 import { printSetup } from './setup.ts'
 import { verifyCitations } from './verify.ts'
 import { searchMessages } from './search.ts'
@@ -32,6 +32,7 @@ const { positionals, values } = parseArgs({
     'min-score': { type: 'string', default: '0.35' },
     json: { type: 'boolean', default: false },
     replace: { type: 'boolean', default: false },
+    watch: { type: 'boolean', default: false },
   },
 })
 
@@ -46,12 +47,20 @@ function fail(message: string): never {
 if (command === 'setup') {
   printSetup()
 }
+else if (command === 'sync') {
+  // Re-check watched folders once (the MCP server also does this by itself; use this from cron / Task Scheduler)
+  const dbPath = values.db ?? userDbPath()
+  const report = syncWatched(dbPath, { configPath: values.config })
+  if (!report)
+    fail('nothing is watched yet: run `receipts import <folder> --watch` or set RECEIPTS_WATCH')
+  console.log(json ? JSON.stringify(report, null, 2) : `checked ${report.watched.length} folder(s): ${report.new_or_changed_files} new/changed file(s), ${report.added} new messages`)
+}
 else if (command === 'import') {
   const paths = positionals.slice(1)
   if (!paths.length)
     fail('usage: receipts import <file|folder|zip>... [--db <intel.db>] [--replace]\n  formats are detected automatically (Telegram JSON, Discord, WhatsApp .txt/.zip, X)')
   const dbPath = values.db ?? userDbPath()
-  const report = importExports(dbPath, paths, { replace: Boolean(values.replace), configPath: values.config })
+  const report = importExports(dbPath, paths, { replace: Boolean(values.replace), watch: Boolean(values.watch), configPath: values.config })
   if (json) {
     console.log(JSON.stringify(report, null, 2))
   }
@@ -61,6 +70,8 @@ else if (command === 'import') {
     console.log(`\n${report.added} new messages, ${report.already_indexed} already indexed -> ${report.db}`)
     const t = report.totals
     console.log(`index now: ${t.totalMessages} messages (Telegram ${t.tgMessages}, Discord ${t.discordMessages}, WhatsApp ${t.waMessages}, X ${t.xMessages})`)
+    if (report.watching?.length)
+      console.log(`watching: ${report.watching.join(', ')}  (new exports there are imported automatically by the MCP server, or run: receipts sync)`)
     if (report.hint) {
       console.log(`\n${report.hint}`)
       process.exitCode = 1
@@ -201,7 +212,8 @@ else {
   console.log(`receipts (telegram-search-mcp)
 
   setup     check Node, build the demo index, print ready-to-paste MCP configs
-  import    <file|folder|zip>... [--db <intel.db>] [--replace]   auto-detects Telegram / Discord / WhatsApp / X exports
+  import    <file|folder|zip>... [--db <intel.db>] [--replace] [--watch]   auto-detects Telegram / Discord / WhatsApp / X exports
+  sync      re-check watched folders now (the MCP server does this automatically)
 
   build-db  --db <intel.db> [--input <telegram-dir>] [--x-dir <dir>] [--discord-dir <dir>] [--whatsapp-dir <dir>] [--names <json>] [--config <json>]
   query-db  <query> --db <intel.db> [--source all|tg|x|discord|wa] [--chat <chat>] [--days 0] [--limit 25]

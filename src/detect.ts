@@ -78,20 +78,39 @@ export function readZip(buf: Buffer): Array<{ name: string, data: Buffer }> {
   return out
 }
 
-function gather(path: string, files: InputFile[], notes: FileReport[]) {
+/** Lets incremental sync skip files that have not changed since the last import (same path, size and mtime). */
+export interface SeenFiles {
+  isSeen: (path: string, size: number, mtime: number) => boolean
+  mark: (path: string, size: number, mtime: number) => void
+}
+
+function gather(path: string, files: InputFile[], notes: FileReport[], seen?: SeenFiles) {
   if (files.length >= MAX_FILES)
     return
-  const st = statSync(path)
+  let st
+  try {
+    st = statSync(path)
+  }
+  catch {
+    return
+  }
   if (st.isDirectory()) {
     for (const entry of readdirSync(path).sort()) {
       if (entry.startsWith('.') || SKIP_DIRS.has(entry))
         continue
-      gather(join(path, entry), files, notes)
+      gather(join(path, entry), files, notes, seen)
     }
     return
   }
   const ext = extname(path).toLowerCase()
   const mtime = Math.floor(st.mtimeMs / 1000)
+  if (ext !== '.zip' && !TEXT_EXT.has(ext))
+    return
+  if (seen) {
+    if (seen.isSeen(path, st.size, mtime))
+      return
+    seen.mark(path, st.size, mtime)
+  }
   if ((ext === '.zip' && st.size > MAX_ZIP_BYTES) || (TEXT_EXT.has(ext) && st.size > MAX_TEXT_BYTES)) {
     notes.push({ file: path, format: 'unsupported', messages: 0, note: `skipped: ${Math.round(st.size / 1048576)} MB is too large (export without media)` })
     return
@@ -150,7 +169,7 @@ function detect(f: InputFile): { format: DetectedFormat, data?: unknown, note?: 
   return { format: 'unsupported', note: 'JSON file is not a Telegram, Discord or X export' }
 }
 
-export function collectFromPaths(paths: string[], ctx: ImportContext): { rows: MessageRow[], files: FileReport[] } {
+export function collectFromPaths(paths: string[], ctx: ImportContext, seen?: SeenFiles): { rows: MessageRow[], files: FileReport[] } {
   const inputs: InputFile[] = []
   const files: FileReport[] = []
   for (const p of paths) {
@@ -158,7 +177,7 @@ export function collectFromPaths(paths: string[], ctx: ImportContext): { rows: M
       files.push({ file: p, format: 'unsupported', messages: 0, note: 'path not found' })
       continue
     }
-    gather(p, inputs, files)
+    gather(p, inputs, files, seen)
   }
 
   const detected = inputs.map(f => ({ f, ...detect(f) }))

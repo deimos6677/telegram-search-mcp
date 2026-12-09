@@ -34,7 +34,7 @@ Receipts 的出发点是：**AI 帮你掌握信息，而不是替你做全部判
 | `recent_messages` | 列出最近有实质内容的消息，时间窗口以导出数据里最新一条消息为基准。 |
 | `db_stats` | 显示库里有什么：各平台条数、时间范围、最活跃的会话，以及显示用的时区。 |
 | **`verify_citations`** | 确定性地核验引用。每句引用的结果是 `verified`、`not_in_message`、`message_not_found`、`wrong_sender`、`too_short` 之一，失败时附带真实原文和 `found_in`。 |
-| `import_exports` | 导入本机的导出文件（文件、文件夹或 zip 都可以），格式自动识别、增量合并，只写本地索引 |
+| `import_exports` | 导入本机的导出文件（文件、文件夹或 zip 都可以），格式自动识别、增量合并，只写本地索引；`watch: true` 会持续监视该文件夹 |
 | `search_wiki` / `read_wiki` | 可选，用于检索 Obsidian 笔记，设置 `TG_INTEL_WIKI_DIR` 后启用。 |
 
 服务端还提供 `grounded-answer` **MCP prompt**，流程是检索 → 读上下文 → 起草 → 核验 → 回答。Codex 等不支持 MCP prompt 的客户端，可以读 [AGENTS.md](AGENTS.md) 里同样的流程。检索类工具都标注了 `readOnlyHint`。
@@ -80,6 +80,12 @@ npm run import -- ~/Downloads     # 文件、文件夹、zip 都可以，格式�
 ```
 
 导入之后，服务端自动改为检索你自己的数据，不需要重启。所有数据都保存在本地的一个 SQLite 文件里。
+
+**3. 自动保持更新（不用每次手动导入）**：导入时加上 `--watch`，或者对 AI 说"以后一直盯着这个文件夹"。之后 MCP 服务端每次回答前（最多每分钟一次）会检查这些文件夹，只导入新增或重新导出的文件，没变化的文件不会重读，重复消息会被跳过。
+
+- **WhatsApp** 没有面向个人聊天的官方 API。我们有意不用非官方客户端，因为违反服务条款，还有封号风险。替代做法是在手机上导出时直接存到云盘文件夹（iCloud Drive、Google Drive 等），云盘同步到电脑上被监视的文件夹后会自动导入，手机上只需点两下。
+- **Telegram**：把你已有的 Telegram 同步工具的输出目录设为监视文件夹即可。
+- **Discord**：定时运行 DiscordChatExporter，输出到监视文件夹。
 
 ## 核验规则
 

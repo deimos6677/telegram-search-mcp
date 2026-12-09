@@ -99,7 +99,8 @@ function toUnix(e: RawEntry, order: DateOrder): number {
 export function whatsappChatName(file: string): string {
   const base = basename(file).replace(/\.(txt|zip)$/i, '')
   const m = base.match(/^WhatsApp Chat (?:with|-) (.+)$/i)
-  return (m ? m[1] : base).trim()
+  // re-exports saved next to an older copy get " (1)" / " 2" suffixes; they are the same chat
+  return (m ? m[1] : base).replace(/\s*\(\d+\)$/, '').trim()
 }
 
 export function parseWhatsAppText(content: string, chatName: string, ctx: ImportContext): MessageRow[] {

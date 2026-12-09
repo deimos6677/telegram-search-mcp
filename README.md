@@ -54,7 +54,7 @@ AI:  120 requests per minute per user [2]. It was first set to 60 [1], but that
 | `read_context` | Returns the reply chain (up to 6 parents), the direct replies, and the surrounding messages in the same chat. |
 | `recent_messages` | Latest substantive messages, measured from the newest message in your export. |
 | `db_stats` | Shows what is indexed (demo or your data): counts per platform, date coverage, busiest chats, and the display timezone. |
-| `import_exports` | Adds your exports from a file, folder or `.zip` path, with the format auto-detected. It merges and skips duplicates, and only writes the local index. |
+| `import_exports` | Adds your exports from a file, folder or `.zip` path, with the format auto-detected. It merges and skips duplicates, and only writes the local index. `watch: true` keeps a folder in sync automatically. |
 | **`verify_citations`** | Checks quotes deterministically. Each quote comes back as `verified`, `not_in_message`, `message_not_found`, `wrong_sender` or `too_short`. Failed checks include the real text and `found_in`. |
 | `search_wiki` / `read_wiki` | Optional: Obsidian notes with links and backlinks, enabled by `TG_INTEL_WIKI_DIR`. |
 
@@ -164,6 +164,22 @@ index now: 208 messages (Telegram 60, Discord 94, WhatsApp 54, X 0)
 Re-importing is safe because duplicates are skipped, so you can add a new export at any time.
 After your first import the server searches your data instead of the demo, with no restart needed.
 Everything stays in a local SQLite file.
+
+**3. Keep it up to date (no manual import).** Add `--watch`, or tell your AI to *"keep watching that folder"*:
+
+```bash
+npm run import -- "~/Google Drive/WhatsApp exports" ~/Downloads --watch
+```
+
+Before each answer (at most once a minute), the MCP server checks the watched folders for new or re-exported files and
+imports only the new messages. Unchanged files are skipped without being read, and duplicates are skipped by message id.
+You can also run `node bin/receipts.mjs sync` from cron or Task Scheduler, or list folders in `RECEIPTS_WATCH`.
+
+| Platform | How new messages arrive |
+| --- | --- |
+| Telegram | Re-export into a watched folder, or point `--watch` at the output folder of any Telegram sync tool you already run (JSON/JSONL). |
+| WhatsApp | WhatsApp has no API for personal chats. Export from the phone straight into a cloud-drive folder (iCloud Drive / Google Drive / OneDrive) that syncs to a watched folder on your computer: two taps, no cable. Receipts deliberately does **not** use unofficial WhatsApp clients, which break WhatsApp's Terms and put your account at risk. |
+| Discord | Re-run DiscordChatExporter into a watched folder (it has a scheduled/CLI mode). |
 
 <details>
 <summary>Advanced: full rebuild, private config, JSONL</summary>
