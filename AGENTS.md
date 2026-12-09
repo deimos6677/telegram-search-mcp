@@ -22,6 +22,10 @@ When the user asks what was said, decided or promised in their chats, follow thi
 6. **Say when it's not there.** If the chats do not contain the answer, say so plainly. You may suggest where it
    might be, but do not fill the gap from general knowledge without labelling it.
 
+**Checking a claim** ("Priya promised it by Friday, right?"):
+- Search for the claim and pass its wording to `verify_citations` as a quote, attributed to the claimed sender.
+- If it comes back `not_in_message` or `wrong_sender`, show what was *actually* said and by whom, with receipts.
+
 "Verified" means the words are really in that message. Your interpretation is still yours, so keep conclusions modest.
 
 ## Working on this repo

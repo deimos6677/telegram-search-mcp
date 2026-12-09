@@ -102,7 +102,8 @@ server.tool(
   + 'Deterministic, no AI involved: compares your quote with the stored message text (ignoring case, spacing and quote-mark style; "..." may join two fragments in order). '
   + 'Status per quote: verified | not_in_message | message_not_found | wrong_sender | too_short. '
   + 'For failures it returns the real message text (and found_in when the quote exists in another message) so you can fix the citation. '
-  + 'Only present quotes that come back verified. Quote the original language; put any translation in `translation`.',
+  + 'Only present quotes that come back verified. Quote the original language; put any translation in `translation`. '
+  + 'Also use it to fact-check what someone claims was said ("X promised Y"): pass the claimed wording and sender.',
   {
     citations: z.array(z.object({
       chat_id: z.string().min(1),
