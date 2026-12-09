@@ -1,0 +1,1041 @@
+{
+ "guild": {
+  "id": "1100000000000000042",
+  "name": "Lumen Hack",
+  "iconUrl": ""
+ },
+ "channel": {
+  "id": "1100000000000000101",
+  "type": "GuildTextChat",
+  "categoryId": "1100000000000000100",
+  "category": "Text Channels",
+  "name": "backend",
+  "topic": null
+ },
+ "dateRange": {
+  "after": null,
+  "before": null
+ },
+ "exportedAt": "2026-12-04T08:00:00+00:00",
+ "messages": [
+  {
+   "id": "1571485416161280000",
+   "type": "Default",
+   "timestamp": "2026-11-15T11:22:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "added loading skeletons to the room list",
+   "author": {
+    "id": "9000507",
+    "name": "jonas_b",
+    "discriminator": "0000",
+    "nickname": "Jonas",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1571539019366400001",
+   "type": "Default",
+   "timestamp": "2026-11-15T14:55:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "who broke main",
+   "author": {
+    "id": "9000507",
+    "name": "jonas_b",
+    "discriminator": "0000",
+    "nickname": "Jonas",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1571597907394560002",
+   "type": "Default",
+   "timestamp": "2026-11-15T18:49:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "standup in 10?",
+   "author": {
+    "id": "9000502",
+    "name": "samk",
+    "discriminator": "0000",
+    "nickname": "Sam",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1571622821560320003",
+   "type": "Default",
+   "timestamp": "2026-11-15T20:28:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "I am rewriting the date picker, the old one hates timezones",
+   "author": {
+    "id": "9000502",
+    "name": "samk",
+    "discriminator": "0000",
+    "nickname": "Sam",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1571625841459200004",
+   "type": "Default",
+   "timestamp": "2026-11-15T20:40:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "reminder to pull before you push",
+   "author": {
+    "id": "9000502",
+    "name": "samk",
+    "discriminator": "0000",
+    "nickname": "Sam",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1571872214876160005",
+   "type": "Default",
+   "timestamp": "2026-11-16T12:59:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "can someone review PR #14?",
+   "author": {
+    "id": "9000501",
+    "name": "priya.codes",
+    "discriminator": "0000",
+    "nickname": "Priya",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1571872969850880006",
+   "type": "Default",
+   "timestamp": "2026-11-16T13:02:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "who broke main",
+   "author": {
+    "id": "9000502",
+    "name": "samk",
+    "discriminator": "0000",
+    "nickname": "Sam",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1571914745118720007",
+   "type": "Default",
+   "timestamp": "2026-11-16T15:48:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "brb, getting coffee",
+   "author": {
+    "id": "9000502",
+    "name": "samk",
+    "discriminator": "0000",
+    "nickname": "Sam",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1572021699870720008",
+   "type": "Default",
+   "timestamp": "2026-11-16T22:53:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "my bad, reverted",
+   "author": {
+    "id": "9000507",
+    "name": "jonas_b",
+    "discriminator": "0000",
+    "nickname": "Jonas",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1572238125957120009",
+   "type": "Default",
+   "timestamp": "2026-11-17T13:13:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "can someone review PR #14?",
+   "author": {
+    "id": "9000501",
+    "name": "priya.codes",
+    "discriminator": "0000",
+    "nickname": "Priya",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1572269079920640010",
+   "type": "Default",
+   "timestamp": "2026-11-17T15:16:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "who broke main",
+   "author": {
+    "id": "9000507",
+    "name": "jonas_b",
+    "discriminator": "0000",
+    "nickname": "Jonas",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1572335517696000011",
+   "type": "Default",
+   "timestamp": "2026-11-17T19:40:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "the CI is flaky again, rerunning",
+   "author": {
+    "id": "9000507",
+    "name": "jonas_b",
+    "discriminator": "0000",
+    "nickname": "Jonas",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1572337279303680012",
+   "type": "Default",
+   "timestamp": "2026-11-17T19:47:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "pushed a fix for the navbar overflow",
+   "author": {
+    "id": "9000507",
+    "name": "jonas_b",
+    "discriminator": "0000",
+    "nickname": "Jonas",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1572651097128960013",
+   "type": "Default",
+   "timestamp": "2026-11-18T16:34:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "merged",
+   "author": {
+    "id": "9000502",
+    "name": "samk",
+    "discriminator": "0000",
+    "nickname": "Sam",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1573005431930880014",
+   "type": "Default",
+   "timestamp": "2026-11-19T16:02:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "Load test results are in. Firestore did 48k reads in 10 minutes for 200 fake users, that blows the free tier in about two days of real traffic.",
+   "author": {
+    "id": "9000501",
+    "name": "priya.codes",
+    "discriminator": "0000",
+    "nickname": "Priya",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1573006186905600015",
+   "type": "Reply",
+   "timestamp": "2026-11-19T16:05:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "And the overlap check for bookings needs a composite index per room. We would be fighting the database for the one feature that matters.",
+   "author": {
+    "id": "9000501",
+    "name": "priya.codes",
+    "discriminator": "0000",
+    "nickname": "Priya",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": [],
+   "reference": {
+    "type": "Default",
+    "messageId": "1573005431930880014",
+    "channelId": "1100000000000000101",
+    "guildId": "1100000000000000042"
+   }
+  },
+  {
+   "id": "1573007696855040016",
+   "type": "Reply",
+   "timestamp": "2026-11-19T16:11:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "Postgres has exclusion constraints, so double-booking becomes impossible at the DB level instead of in our code. Supabase gives us that plus auth.",
+   "author": {
+    "id": "9000502",
+    "name": "samk",
+    "discriminator": "0000",
+    "nickname": "Sam",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": [],
+   "reference": {
+    "type": "Default",
+    "messageId": "1573006186905600015",
+    "channelId": "1100000000000000101",
+    "guildId": "1100000000000000042"
+   }
+  },
+  {
+   "id": "1573008451829760017",
+   "type": "Reply",
+   "timestamp": "2026-11-19T16:14:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "Agreed. I can migrate the schema this weekend if Ana is ok with it.",
+   "author": {
+    "id": "9000501",
+    "name": "priya.codes",
+    "discriminator": "0000",
+    "nickname": "Priya",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": [],
+   "reference": {
+    "type": "Default",
+    "messageId": "1573007696855040016",
+    "channelId": "1100000000000000101",
+    "guildId": "1100000000000000042"
+   }
+  },
+  {
+   "id": "1573055763578880018",
+   "type": "Default",
+   "timestamp": "2026-11-19T19:22:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "standup in 10?",
+   "author": {
+    "id": "9000502",
+    "name": "samk",
+    "discriminator": "0000",
+    "nickname": "Sam",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1573290812375040019",
+   "type": "Default",
+   "timestamp": "2026-11-20T10:56:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "figma link updated in #design",
+   "author": {
+    "id": "9000507",
+    "name": "jonas_b",
+    "discriminator": "0000",
+    "nickname": "Jonas",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1573394747228160020",
+   "type": "Default",
+   "timestamp": "2026-11-20T17:49:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "the CI is flaky again, rerunning",
+   "author": {
+    "id": "9000502",
+    "name": "samk",
+    "discriminator": "0000",
+    "nickname": "Sam",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1573719889674240021",
+   "type": "Default",
+   "timestamp": "2026-11-21T15:21:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "lol",
+   "author": {
+    "id": "9000502",
+    "name": "samk",
+    "discriminator": "0000",
+    "nickname": "Sam",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1574026661068800022",
+   "type": "Default",
+   "timestamp": "2026-11-22T11:40:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "Booking API rate limit is set to 60 requests per minute per user, should be plenty.",
+   "author": {
+    "id": "9000501",
+    "name": "priya.codes",
+    "discriminator": "0000",
+    "nickname": "Priya",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1574351803514880023",
+   "type": "Reply",
+   "timestamp": "2026-11-23T09:12:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "60/min broke the load test, the calendar view fires a burst of requests on every week switch. I bumped it to 120 requests per minute.",
+   "author": {
+    "id": "9000502",
+    "name": "samk",
+    "discriminator": "0000",
+    "nickname": "Sam",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": [],
+   "reference": {
+    "type": "Default",
+    "messageId": "1574026661068800022",
+    "channelId": "1100000000000000101",
+    "guildId": "1100000000000000042"
+   }
+  },
+  {
+   "id": "1574353816780800024",
+   "type": "Reply",
+   "timestamp": "2026-11-23T09:20:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "ok 120 it is. Updated .env.example and the README.",
+   "author": {
+    "id": "9000501",
+    "name": "priya.codes",
+    "discriminator": "0000",
+    "nickname": "Priya",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": [],
+   "reference": {
+    "type": "Default",
+    "messageId": "1574351803514880023",
+    "channelId": "1100000000000000101",
+    "guildId": "1100000000000000042"
+   }
+  },
+  {
+   "id": "1574365141401600025",
+   "type": "Default",
+   "timestamp": "2026-11-23T10:05:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "can someone review PR #14?",
+   "author": {
+    "id": "9000502",
+    "name": "samk",
+    "discriminator": "0000",
+    "nickname": "Sam",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1574396598681600026",
+   "type": "Default",
+   "timestamp": "2026-11-23T12:10:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "merged",
+   "author": {
+    "id": "9000501",
+    "name": "priya.codes",
+    "discriminator": "0000",
+    "nickname": "Priya",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1574456996659200027",
+   "type": "Default",
+   "timestamp": "2026-11-23T16:10:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "figma link updated in #design",
+   "author": {
+    "id": "9000501",
+    "name": "priya.codes",
+    "discriminator": "0000",
+    "nickname": "Priya",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1574876007628800028",
+   "type": "Default",
+   "timestamp": "2026-11-24T19:55:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "figma link updated in #design",
+   "author": {
+    "id": "9000507",
+    "name": "jonas_b",
+    "discriminator": "0000",
+    "nickname": "Jonas",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1574897901895680029",
+   "type": "Default",
+   "timestamp": "2026-11-24T21:22:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "can someone review PR #14?",
+   "author": {
+    "id": "9000502",
+    "name": "samk",
+    "discriminator": "0000",
+    "nickname": "Sam",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1575090672107520030",
+   "type": "Default",
+   "timestamp": "2026-11-25T10:08:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "reminder to pull before you push",
+   "author": {
+    "id": "9000502",
+    "name": "samk",
+    "discriminator": "0000",
+    "nickname": "Sam",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1575190832087040031",
+   "type": "Default",
+   "timestamp": "2026-11-25T16:46:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "merged",
+   "author": {
+    "id": "9000507",
+    "name": "jonas_b",
+    "discriminator": "0000",
+    "nickname": "Jonas",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1575244686950400032",
+   "type": "Default",
+   "timestamp": "2026-11-25T20:20:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "anyone have a good icon set? lucide maybe",
+   "author": {
+    "id": "9000507",
+    "name": "jonas_b",
+    "discriminator": "0000",
+    "nickname": "Jonas",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1575282435686400033",
+   "type": "Default",
+   "timestamp": "2026-11-25T22:50:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "my bad, reverted",
+   "author": {
+    "id": "9000501",
+    "name": "priya.codes",
+    "discriminator": "0000",
+    "nickname": "Priya",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1575474450923520034",
+   "type": "Default",
+   "timestamp": "2026-11-26T11:33:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "merged",
+   "author": {
+    "id": "9000502",
+    "name": "samk",
+    "discriminator": "0000",
+    "nickname": "Sam",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1575498106798080035",
+   "type": "Default",
+   "timestamp": "2026-11-26T13:07:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "brb, getting coffee",
+   "author": {
+    "id": "9000507",
+    "name": "jonas_b",
+    "discriminator": "0000",
+    "nickname": "Jonas",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1575548186787840036",
+   "type": "Default",
+   "timestamp": "2026-11-26T16:26:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "lol",
+   "author": {
+    "id": "9000507",
+    "name": "jonas_b",
+    "discriminator": "0000",
+    "nickname": "Jonas",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1575587697131520037",
+   "type": "Default",
+   "timestamp": "2026-11-26T19:03:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "pushed a fix for the navbar overflow",
+   "author": {
+    "id": "9000507",
+    "name": "jonas_b",
+    "discriminator": "0000",
+    "nickname": "Jonas",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1575815699496960038",
+   "type": "Default",
+   "timestamp": "2026-11-27T10:09:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "I am rewriting the date picker, the old one hates timezones",
+   "author": {
+    "id": "9000507",
+    "name": "jonas_b",
+    "discriminator": "0000",
+    "nickname": "Jonas",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1575823249244160039",
+   "type": "Default",
+   "timestamp": "2026-11-27T10:39:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "ok that was a typo in the env file",
+   "author": {
+    "id": "9000502",
+    "name": "samk",
+    "discriminator": "0000",
+    "nickname": "Sam",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1575898495057920040",
+   "type": "Default",
+   "timestamp": "2026-11-27T15:38:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "brb, getting coffee",
+   "author": {
+    "id": "9000502",
+    "name": "samk",
+    "discriminator": "0000",
+    "nickname": "Sam",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1575947820072960041",
+   "type": "Default",
+   "timestamp": "2026-11-27T18:54:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "brb, getting coffee",
+   "author": {
+    "id": "9000507",
+    "name": "jonas_b",
+    "discriminator": "0000",
+    "nickname": "Jonas",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1576292088545280042",
+   "type": "Default",
+   "timestamp": "2026-11-28T17:42:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "added loading skeletons to the room list",
+   "author": {
+    "id": "9000501",
+    "name": "priya.codes",
+    "discriminator": "0000",
+    "nickname": "Priya",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1576304671457280043",
+   "type": "Default",
+   "timestamp": "2026-11-28T18:32:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "can someone review PR #14?",
+   "author": {
+    "id": "9000501",
+    "name": "priya.codes",
+    "discriminator": "0000",
+    "nickname": "Priya",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1576312724520960044",
+   "type": "Default",
+   "timestamp": "2026-11-28T19:04:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "lint is complaining about unused imports, fixing",
+   "author": {
+    "id": "9000502",
+    "name": "samk",
+    "discriminator": "0000",
+    "nickname": "Sam",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1576528143974400045",
+   "type": "Default",
+   "timestamp": "2026-11-29T09:20:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "figma link updated in #design",
+   "author": {
+    "id": "9000501",
+    "name": "priya.codes",
+    "discriminator": "0000",
+    "nickname": "Priya",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1576669072588800046",
+   "type": "Default",
+   "timestamp": "2026-11-29T18:40:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "pushed a fix for the navbar overflow",
+   "author": {
+    "id": "9000501",
+    "name": "priya.codes",
+    "discriminator": "0000",
+    "nickname": "Priya",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1577259966136320047",
+   "type": "Default",
+   "timestamp": "2026-12-01T09:48:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "anyone have a good icon set? lucide maybe",
+   "author": {
+    "id": "9000502",
+    "name": "samk",
+    "discriminator": "0000",
+    "nickname": "Sam",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1577283873669120048",
+   "type": "Default",
+   "timestamp": "2026-12-01T11:23:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "I am rewriting the date picker, the old one hates timezones",
+   "author": {
+    "id": "9000502",
+    "name": "samk",
+    "discriminator": "0000",
+    "nickname": "Sam",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1577370444103680049",
+   "type": "Default",
+   "timestamp": "2026-12-01T17:07:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "my bad, reverted",
+   "author": {
+    "id": "9000502",
+    "name": "samk",
+    "discriminator": "0000",
+    "nickname": "Sam",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1577813362606080050",
+   "type": "Default",
+   "timestamp": "2026-12-02T22:27:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "can someone review PR #14?",
+   "author": {
+    "id": "9000501",
+    "name": "priya.codes",
+    "discriminator": "0000",
+    "nickname": "Priya",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1578183803535360051",
+   "type": "Default",
+   "timestamp": "2026-12-03T22:59:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "can someone review PR #14?",
+   "author": {
+    "id": "9000501",
+    "name": "priya.codes",
+    "discriminator": "0000",
+    "nickname": "Priya",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  }
+ ],
+ "messageCount": 52
+}

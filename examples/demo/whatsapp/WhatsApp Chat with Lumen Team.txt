@@ -1,0 +1,55 @@
+11/15/26, 9:00 AM - Messages and calls are end-to-end encrypted. Only people in this chat can read or listen to them.
+11/15/26, 9:30 AM - Mia: Sent the slides
+11/15/26, 12:41 PM - Leo: ok
+11/15/26, 8:10 PM - Priya: Thanks!
+11/16/26, 5:07 PM - Priya: Running 5 min late
+11/17/26, 11:51 AM - Sam: Running 5 min late
+11/18/26, 5:22 PM - Priya: See you tomorrow
+11/18/26, 10:18 PM - Sam: Running 5 min late
+11/19/26, 9:06 AM - Ana: Pizza tonight?
+11/19/26, 12:36 PM - Leo: Sent the slides
+11/19/26, 8:31 PM - Ana: Decision: we move from Firebase to Supabase. Priya owns the migration, done by Sunday night. Sam updates the client SDK after.
+11/19/26, 8:33 PM - Priya: On it
+11/20/26, 6:59 PM - Ana: Room 2.14 is free after 4
+11/20/26, 9:21 PM - Sam: On my way
+11/21/26, 11:44 AM - Mia: Sent the slides
+11/21/26, 12:30 PM - Priya: ok
+11/21/26, 6:02 PM - Mia: Can we meet at the library instead
+11/22/26, 12:00 PM - Ana: Running 5 min late
+11/22/26, 1:21 PM - Sam: See you tomorrow
+11/23/26, 9:15 AM - Sam: Good night everyone
+11/23/26, 12:48 PM - Leo: Thanks!
+11/23/26, 10:46 PM - Priya: Room 2.14 is free after 4
+11/24/26, 3:21 PM - Sam: Can we meet at the library instead
+11/24/26, 5:07 PM - Sam: Who is bringing the HDMI adapter?
+11/24/26, 6:02 PM - Ana: Leo will cut the demo video, he has the best eye for this.
+11/24/26, 6:40 PM - Leo: Sorry, I can't this week, two exams on Thursday. Mia said she could take it?
+11/24/26, 6:52 PM - Mia: Yes I'll do the video. Rough cut by Thursday 8pm, final version Saturday noon.
+11/24/26, 6:53 PM - Ana: Perfect, thank you Mia!
+11/25/26, 9:25 AM - Mia: Haha
+11/25/26, 9:41 AM - Leo: Who is bringing the HDMI adapter?
+11/25/26, 12:42 PM - Priya: Who is bringing the HDMI adapter?
+11/25/26, 10:03 PM - Sam: Good night everyone
+11/26/26, 12:22 PM - Ana: Who is bringing the HDMI adapter?
+11/26/26, 6:10 PM - Mia: Room 2.14 is free after 4
+11/26/26, 7:29 PM - Ana: On my way
+11/26/26, 8:44 PM - Mia: Sent the slides
+11/27/26, 9:15 AM - Priya: Saw a post that free Supabase projects pause after a week idle. I set up a GitHub Action that pings the API every 2 days until judging is over.
+11/27/26, 5:40 PM - Sam: Can we meet at the library instead
+11/27/26, 8:41 PM - Leo: Good night everyone
+11/29/26, 12:04 PM - Mia: Pizza tonight?
+11/29/26, 6:05 PM - Priya: Pizza tonight?
+11/29/26, 7:00 PM - Leo: Good night everyone
+11/29/26, 10:54 PM - Priya: Haha
+11/30/26, 10:00 AM - Ana: Reminder: we submit Friday 6pm so we have buffer before the deadline.
+11/30/26, 10:47 AM - Priya: Running 5 min late
+11/30/26, 2:20 PM - Mia: Haha
+11/30/26, 3:45 PM - Leo: On my way
+11/30/26, 10:27 PM - Mia: Pizza tonight?
+12/1/26, 6:11 PM - Mia: Pizza tonight?
+12/1/26, 6:24 PM - Mia: Running 5 min late
+12/2/26, 1:46 PM - Mia: Haha
+12/2/26, 9:10 PM - Ana: Change of plan: Mia's final cut moved, we submit Saturday 3pm instead. Still 9 hours of buffer.
+12/3/26, 5:01 PM - Ana: Sent the slides
+12/3/26, 9:21 PM - Ana: See you tomorrow
+12/3/26, 10:43 PM - Mia: Sent the slides

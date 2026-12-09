@@ -1,0 +1,909 @@
+{
+ "name": "Lumen · 开发群",
+ "type": "private_supergroup",
+ "id": 1888000042,
+ "messages": [
+  {
+   "id": 3001,
+   "type": "message",
+   "date": "2026-11-15T10:23:00",
+   "date_unixtime": "1794738180",
+   "from": "Priya",
+   "from_id": "user501",
+   "text": "早",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "早"
+    }
+   ]
+  },
+  {
+   "id": 3002,
+   "type": "message",
+   "date": "2026-11-15T11:26:00",
+   "date_unixtime": "1794741960",
+   "from": "Wei",
+   "from_id": "user506",
+   "text": "这个我晚点看",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "这个我晚点看"
+    }
+   ]
+  },
+  {
+   "id": 3003,
+   "type": "message",
+   "date": "2026-11-15T19:33:00",
+   "date_unixtime": "1794771180",
+   "from": "Priya",
+   "from_id": "user501",
+   "text": "刚合并了",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "刚合并了"
+    }
+   ]
+  },
+  {
+   "id": 3004,
+   "type": "message",
+   "date": "2026-11-15T22:54:00",
+   "date_unixtime": "1794783240",
+   "from": "Jonas",
+   "from_id": "user507",
+   "text": "thanks!",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "thanks!"
+    }
+   ]
+  },
+  {
+   "id": 3005,
+   "type": "message",
+   "date": "2026-11-16T09:19:00",
+   "date_unixtime": "1794820740",
+   "from": "Wei",
+   "from_id": "user506",
+   "text": "明天继续",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "明天继续"
+    }
+   ]
+  },
+  {
+   "id": 3006,
+   "type": "message",
+   "date": "2026-11-16T16:55:00",
+   "date_unixtime": "1794848100",
+   "from": "Mia",
+   "from_id": "user505",
+   "text": "这个 bug 复现不了",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "这个 bug 复现不了"
+    }
+   ]
+  },
+  {
+   "id": 3007,
+   "type": "message",
+   "date": "2026-11-16T19:57:00",
+   "date_unixtime": "1794859020",
+   "from": "Wei",
+   "from_id": "user506",
+   "text": "thanks!",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "thanks!"
+    }
+   ]
+  },
+  {
+   "id": 3008,
+   "type": "message",
+   "date": "2026-11-17T11:25:00",
+   "date_unixtime": "1794914700",
+   "from": "Mia",
+   "from_id": "user505",
+   "text": "这个 bug 复现不了",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "这个 bug 复现不了"
+    }
+   ]
+  },
+  {
+   "id": 3009,
+   "type": "message",
+   "date": "2026-11-17T13:59:00",
+   "date_unixtime": "1794923940",
+   "from": "Wei",
+   "from_id": "user506",
+   "text": "刚合并了",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "刚合并了"
+    }
+   ]
+  },
+  {
+   "id": 3010,
+   "type": "message",
+   "date": "2026-11-17T14:10:00",
+   "date_unixtime": "1794924600",
+   "from": "Jonas",
+   "from_id": "user507",
+   "text": "Honestly Firebase is totally fine for a booking app, don't over-engineer it. Ship first.",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "Honestly Firebase is totally fine for a booking app, don't over-engineer it. Ship first."
+    }
+   ]
+  },
+  {
+   "id": 3011,
+   "type": "message",
+   "date": "2026-11-17T21:41:00",
+   "date_unixtime": "1794951660",
+   "from": "Wei",
+   "from_id": "user506",
+   "text": "GitHub 又抽风了",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "GitHub 又抽风了"
+    }
+   ]
+  },
+  {
+   "id": 3012,
+   "type": "message",
+   "date": "2026-11-17T22:24:00",
+   "date_unixtime": "1794954240",
+   "from": "Jonas",
+   "from_id": "user507",
+   "text": "ok",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "ok"
+    }
+   ]
+  },
+  {
+   "id": 3013,
+   "type": "message",
+   "date": "2026-11-17T22:56:00",
+   "date_unixtime": "1794956160",
+   "from": "Priya",
+   "from_id": "user501",
+   "text": "GitHub 又抽风了",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "GitHub 又抽风了"
+    }
+   ]
+  },
+  {
+   "id": 3014,
+   "type": "message",
+   "date": "2026-11-18T19:27:00",
+   "date_unixtime": "1795030020",
+   "from": "Mia",
+   "from_id": "user505",
+   "text": "有没有好用的 cron 服务推荐",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "有没有好用的 cron 服务推荐"
+    }
+   ]
+  },
+  {
+   "id": 3015,
+   "type": "message",
+   "date": "2026-11-19T16:52:00",
+   "date_unixtime": "1795107120",
+   "from": "Priya",
+   "from_id": "user501",
+   "text": "收到",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "收到"
+    }
+   ]
+  },
+  {
+   "id": 3016,
+   "type": "message",
+   "date": "2026-11-19T17:19:00",
+   "date_unixtime": "1795108740",
+   "from": "Priya",
+   "from_id": "user501",
+   "text": "GitHub 又抽风了",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "GitHub 又抽风了"
+    }
+   ]
+  },
+  {
+   "id": 3017,
+   "type": "message",
+   "date": "2026-11-20T09:13:00",
+   "date_unixtime": "1795165980",
+   "from": "Jonas",
+   "from_id": "user507",
+   "text": "有没有好用的 cron 服务推荐",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "有没有好用的 cron 服务推荐"
+    }
+   ]
+  },
+  {
+   "id": 3018,
+   "type": "message",
+   "date": "2026-11-20T10:52:00",
+   "date_unixtime": "1795171920",
+   "from": "Wei",
+   "from_id": "user506",
+   "text": "早",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "早"
+    }
+   ]
+  },
+  {
+   "id": 3019,
+   "type": "message",
+   "date": "2026-11-20T17:22:00",
+   "date_unixtime": "1795195320",
+   "from": "Wei",
+   "from_id": "user506",
+   "text": "这个我晚点看",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "这个我晚点看"
+    }
+   ]
+  },
+  {
+   "id": 3020,
+   "type": "message",
+   "date": "2026-11-20T17:43:00",
+   "date_unixtime": "1795196580",
+   "from": "Jonas",
+   "from_id": "user507",
+   "text": "这个我晚点看",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "这个我晚点看"
+    }
+   ]
+  },
+  {
+   "id": 3021,
+   "type": "message",
+   "date": "2026-11-21T12:10:00",
+   "date_unixtime": "1795263000",
+   "from": "Wei",
+   "from_id": "user506",
+   "text": "哈哈哈",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "哈哈哈"
+    }
+   ]
+  },
+  {
+   "id": 3022,
+   "type": "message",
+   "date": "2026-11-21T18:15:00",
+   "date_unixtime": "1795284900",
+   "from": "Jonas",
+   "from_id": "user507",
+   "text": "GitHub 又抽风了",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "GitHub 又抽风了"
+    }
+   ]
+  },
+  {
+   "id": 3023,
+   "type": "message",
+   "date": "2026-11-21T19:35:00",
+   "date_unixtime": "1795289700",
+   "from": "Jonas",
+   "from_id": "user507",
+   "text": "收到",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "收到"
+    }
+   ]
+  },
+  {
+   "id": 3024,
+   "type": "message",
+   "date": "2026-11-21T22:07:00",
+   "date_unixtime": "1795298820",
+   "from": "Priya",
+   "from_id": "user501",
+   "text": "有没有好用的 cron 服务推荐",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "有没有好用的 cron 服务推荐"
+    }
+   ]
+  },
+  {
+   "id": 3025,
+   "type": "message",
+   "date": "2026-11-22T11:26:00",
+   "date_unixtime": "1795346760",
+   "from": "Wei",
+   "from_id": "user506",
+   "text": "thanks!",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "thanks!"
+    }
+   ]
+  },
+  {
+   "id": 3026,
+   "type": "message",
+   "date": "2026-11-22T12:22:00",
+   "date_unixtime": "1795350120",
+   "from": "Jonas",
+   "from_id": "user507",
+   "text": "GitHub 又抽风了",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "GitHub 又抽风了"
+    }
+   ]
+  },
+  {
+   "id": 3027,
+   "type": "message",
+   "date": "2026-11-22T16:38:00",
+   "date_unixtime": "1795365480",
+   "from": "Wei",
+   "from_id": "user506",
+   "text": "今天先到这",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "今天先到这"
+    }
+   ]
+  },
+  {
+   "id": 3028,
+   "type": "message",
+   "date": "2026-11-22T18:37:00",
+   "date_unixtime": "1795372620",
+   "from": "Priya",
+   "from_id": "user501",
+   "text": "图片太大了压缩一下",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "图片太大了压缩一下"
+    }
+   ]
+  },
+  {
+   "id": 3029,
+   "type": "message",
+   "date": "2026-11-23T10:34:00",
+   "date_unixtime": "1795430040",
+   "from": "Mia",
+   "from_id": "user505",
+   "text": "晚上一起过一下 UI？",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "晚上一起过一下 UI？"
+    }
+   ]
+  },
+  {
+   "id": 3030,
+   "type": "message",
+   "date": "2026-11-23T17:56:00",
+   "date_unixtime": "1795456560",
+   "from": "Priya",
+   "from_id": "user501",
+   "text": "明天继续",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "明天继续"
+    }
+   ]
+  },
+  {
+   "id": 3031,
+   "type": "message",
+   "date": "2026-11-24T13:32:00",
+   "date_unixtime": "1795527120",
+   "from": "Jonas",
+   "from_id": "user507",
+   "text": "我把文档链接放置顶了",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "我把文档链接放置顶了"
+    }
+   ]
+  },
+  {
+   "id": 3032,
+   "type": "message",
+   "date": "2026-11-24T13:38:00",
+   "date_unixtime": "1795527480",
+   "from": "Mia",
+   "from_id": "user505",
+   "text": "ok",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "ok"
+    }
+   ]
+  },
+  {
+   "id": 3033,
+   "type": "message",
+   "date": "2026-11-24T16:09:00",
+   "date_unixtime": "1795536540",
+   "from": "Mia",
+   "from_id": "user505",
+   "text": "ok",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "ok"
+    }
+   ]
+  },
+  {
+   "id": 3034,
+   "type": "message",
+   "date": "2026-11-24T18:25:00",
+   "date_unixtime": "1795544700",
+   "from": "Wei",
+   "from_id": "user506",
+   "text": "晚上一起过一下 UI？",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "晚上一起过一下 UI？"
+    }
+   ]
+  },
+  {
+   "id": 3035,
+   "type": "message",
+   "date": "2026-11-25T10:11:00",
+   "date_unixtime": "1795601460",
+   "from": "Jonas",
+   "from_id": "user507",
+   "text": "晚上一起过一下 UI？",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "晚上一起过一下 UI？"
+    }
+   ]
+  },
+  {
+   "id": 3036,
+   "type": "message",
+   "date": "2026-11-25T11:10:00",
+   "date_unixtime": "1795605000",
+   "from": "Mia",
+   "from_id": "user505",
+   "text": "哈哈哈",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "哈哈哈"
+    }
+   ]
+  },
+  {
+   "id": 3037,
+   "type": "message",
+   "date": "2026-11-25T11:52:00",
+   "date_unixtime": "1795607520",
+   "from": "Mia",
+   "from_id": "user505",
+   "text": "这个 bug 复现不了",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "这个 bug 复现不了"
+    }
+   ]
+  },
+  {
+   "id": 3038,
+   "type": "message",
+   "date": "2026-11-25T13:05:00",
+   "date_unixtime": "1795611900",
+   "from": "Wei",
+   "from_id": "user506",
+   "text": "Vercel 部署以后前端读不到 SUPABASE_URL，本地是好的，有人遇到过吗？",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "Vercel 部署以后前端读不到 SUPABASE_URL，本地是好的，有人遇到过吗？"
+    }
+   ]
+  },
+  {
+   "id": 3039,
+   "type": "message",
+   "date": "2026-11-25T13:09:00",
+   "date_unixtime": "1795612140",
+   "from": "Jonas",
+   "from_id": "user507",
+   "reply_to_message_id": 3038,
+   "text": "Vite 只会把 VITE_ 开头的变量暴露给前端，改成 VITE_SUPABASE_URL 再部署试试",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "Vite 只会把 VITE_ 开头的变量暴露给前端，改成 VITE_SUPABASE_URL 再部署试试"
+    }
+   ]
+  },
+  {
+   "id": 3040,
+   "type": "message",
+   "date": "2026-11-25T13:31:00",
+   "date_unixtime": "1795613460",
+   "from": "Wei",
+   "from_id": "user506",
+   "reply_to_message_id": 3039,
+   "text": "改了前缀就好了。另外 Vercel 改完环境变量要手动 redeploy 一次，不然还是旧的构建。",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "改了前缀就好了。另外 Vercel 改完环境变量要手动 redeploy 一次，不然还是旧的构建。"
+    }
+   ]
+  },
+  {
+   "id": 3041,
+   "type": "message",
+   "date": "2026-11-25T13:52:00",
+   "date_unixtime": "1795614720",
+   "from": "Wei",
+   "from_id": "user506",
+   "text": "明天继续",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "明天继续"
+    }
+   ]
+  },
+  {
+   "id": 3042,
+   "type": "message",
+   "date": "2026-11-25T17:02:00",
+   "date_unixtime": "1795626120",
+   "from": "Wei",
+   "from_id": "user506",
+   "text": "早",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "早"
+    }
+   ]
+  },
+  {
+   "id": 3043,
+   "type": "message",
+   "date": "2026-11-25T20:38:00",
+   "date_unixtime": "1795639080",
+   "from": "Priya",
+   "from_id": "user501",
+   "text": "这个 bug 复现不了",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "这个 bug 复现不了"
+    }
+   ]
+  },
+  {
+   "id": 3044,
+   "type": "message",
+   "date": "2026-11-26T18:30:00",
+   "date_unixtime": "1795717800",
+   "from": "Wei",
+   "from_id": "user506",
+   "text": "这个 bug 复现不了",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "这个 bug 复现不了"
+    }
+   ]
+  },
+  {
+   "id": 3045,
+   "type": "message",
+   "date": "2026-11-26T21:19:00",
+   "date_unixtime": "1795727940",
+   "from": "Mia",
+   "from_id": "user505",
+   "text": "早",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "早"
+    }
+   ]
+  },
+  {
+   "id": 3046,
+   "type": "message",
+   "date": "2026-11-27T13:29:00",
+   "date_unixtime": "1795786140",
+   "from": "Jonas",
+   "from_id": "user507",
+   "text": "收到",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "收到"
+    }
+   ]
+  },
+  {
+   "id": 3047,
+   "type": "message",
+   "date": "2026-11-27T21:27:00",
+   "date_unixtime": "1795814820",
+   "from": "Jonas",
+   "from_id": "user507",
+   "text": "早",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "早"
+    }
+   ]
+  },
+  {
+   "id": 3048,
+   "type": "message",
+   "date": "2026-11-28T16:12:00",
+   "date_unixtime": "1795882320",
+   "from": "Mia",
+   "from_id": "user505",
+   "text": "这个 bug 复现不了",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "这个 bug 复现不了"
+    }
+   ]
+  },
+  {
+   "id": 3049,
+   "type": "message",
+   "date": "2026-11-29T12:30:00",
+   "date_unixtime": "1795955400",
+   "from": "Wei",
+   "from_id": "user506",
+   "text": "暗色模式这版先不做了，Leo 说对比度不达标，等比赛后再加。",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "暗色模式这版先不做了，Leo 说对比度不达标，等比赛后再加。"
+    }
+   ]
+  },
+  {
+   "id": 3050,
+   "type": "message",
+   "date": "2026-11-30T10:23:00",
+   "date_unixtime": "1796034180",
+   "from": "Mia",
+   "from_id": "user505",
+   "text": "图片太大了压缩一下",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "图片太大了压缩一下"
+    }
+   ]
+  },
+  {
+   "id": 3051,
+   "type": "message",
+   "date": "2026-11-30T12:07:00",
+   "date_unixtime": "1796040420",
+   "from": "Priya",
+   "from_id": "user501",
+   "text": "我把文档链接放置顶了",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "我把文档链接放置顶了"
+    }
+   ]
+  },
+  {
+   "id": 3052,
+   "type": "message",
+   "date": "2026-11-30T18:34:00",
+   "date_unixtime": "1796063640",
+   "from": "Priya",
+   "from_id": "user501",
+   "text": "晚上一起过一下 UI？",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "晚上一起过一下 UI？"
+    }
+   ]
+  },
+  {
+   "id": 3053,
+   "type": "message",
+   "date": "2026-12-01T22:18:00",
+   "date_unixtime": "1796163480",
+   "from": "Wei",
+   "from_id": "user506",
+   "text": "ok",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "ok"
+    }
+   ]
+  },
+  {
+   "id": 3054,
+   "type": "message",
+   "date": "2026-12-02T09:16:00",
+   "date_unixtime": "1796202960",
+   "from": "Priya",
+   "from_id": "user501",
+   "text": "有没有好用的 cron 服务推荐",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "有没有好用的 cron 服务推荐"
+    }
+   ]
+  },
+  {
+   "id": 3055,
+   "type": "message",
+   "date": "2026-12-02T09:18:00",
+   "date_unixtime": "1796203080",
+   "from": "Jonas",
+   "from_id": "user507",
+   "text": "明天继续",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "明天继续"
+    }
+   ]
+  },
+  {
+   "id": 3056,
+   "type": "message",
+   "date": "2026-12-02T13:19:00",
+   "date_unixtime": "1796217540",
+   "from": "Wei",
+   "from_id": "user506",
+   "text": "我把文档链接放置顶了",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "我把文档链接放置顶了"
+    }
+   ]
+  },
+  {
+   "id": 3057,
+   "type": "message",
+   "date": "2026-12-02T14:42:00",
+   "date_unixtime": "1796222520",
+   "from": "Wei",
+   "from_id": "user506",
+   "text": "GitHub 又抽风了",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "GitHub 又抽风了"
+    }
+   ]
+  },
+  {
+   "id": 3058,
+   "type": "message",
+   "date": "2026-12-02T17:04:00",
+   "date_unixtime": "1796231040",
+   "from": "Wei",
+   "from_id": "user506",
+   "text": "我把文档链接放置顶了",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "我把文档链接放置顶了"
+    }
+   ]
+  },
+  {
+   "id": 3059,
+   "type": "message",
+   "date": "2026-12-03T12:38:00",
+   "date_unixtime": "1796301480",
+   "from": "Wei",
+   "from_id": "user506",
+   "text": "收到",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "收到"
+    }
+   ]
+  },
+  {
+   "id": 3060,
+   "type": "message",
+   "date": "2026-12-03T21:29:00",
+   "date_unixtime": "1796333340",
+   "from": "Jonas",
+   "from_id": "user507",
+   "text": "刚合并了",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "刚合并了"
+    }
+   ]
+  }
+ ]
+}

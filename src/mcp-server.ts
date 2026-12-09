@@ -29,6 +29,9 @@ const SOURCE = z.enum(['all', 'tg', 'x', 'discord', 'wa'])
   .optional()
   .describe('Platform filter: all (default), tg = Telegram, x = X/Twitter, discord, wa = WhatsApp')
 
+// Every tool only reads the local index: lets clients (e.g. Codex "writes" approval mode) skip confirmation prompts.
+const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }
+
 const json = (value: unknown) => ({ content: [{ type: 'text' as const, text: JSON.stringify(value, null, 2) }] })
 
 server.tool(
@@ -44,6 +47,7 @@ server.tool(
     days: z.number().int().min(0).max(3650).optional().describe('Only the last N days before the newest indexed message; 0 or omit for full history'),
     limit: z.number().int().min(1).max(100).optional().describe('Maximum hits (default 25)'),
   },
+  READ_ONLY,
   async ({ query, source, chat, sender, days, limit }) => json(queryIntelDb(dbPath, { query, source, chat, sender, days, limit })),
 )
 
@@ -57,6 +61,7 @@ server.tool(
     before: z.number().int().min(0).max(40).optional().describe('Preceding messages in chat (default 8)'),
     after: z.number().int().min(0).max(60).optional().describe('Following messages in chat (default 12)'),
   },
+  READ_ONLY,
   async ({ chat_id, message_id, before, after }) => {
     const ctx = readMessageContext(dbPath, { chat_id, message_id, before, after })
     if (!ctx) {
@@ -79,6 +84,7 @@ server.tool(
     days: z.number().int().min(1).max(365).optional().describe('Window in days before the newest indexed message (default 3)'),
     limit: z.number().int().min(1).max(100).optional().describe('Maximum messages (default 30)'),
   },
+  READ_ONLY,
   async ({ source, chat, days, limit }) => json(listRecentMessages(dbPath, { source, chat, days, limit })),
 )
 
@@ -86,6 +92,7 @@ server.tool(
   'db_stats',
   'What is indexed: message counts per platform, date coverage, busiest chats, and the timezone used for all dates. Call first when unsure what data exists.',
   {},
+  READ_ONLY,
   async () => json(getIntelDbStats(dbPath)),
 )
 
@@ -105,6 +112,7 @@ server.tool(
       translation: z.string().optional().describe('Optional translation you will show; not verified'),
     })).min(1).max(50),
   },
+  READ_ONLY,
   async ({ citations }) => json(verifyCitations(dbPath, citations)),
 )
 
@@ -141,6 +149,7 @@ if (wikiDir && existsSync(wikiDir)) {
     {
       query: z.string().optional().describe('Optional topic/keyword; omit to list full Obsidian knowledge tree'),
     },
+    READ_ONLY,
     async ({ query }) => {
       return { content: [{ type: 'text', text: JSON.stringify(searchWiki(wikiDir, query), null, 2) }] }
     },
@@ -152,6 +161,7 @@ if (wikiDir && existsSync(wikiDir)) {
     {
       note: z.string().min(1).describe('Note title, filename, alias, or path'),
     },
+    READ_ONLY,
     async ({ note }) => {
       const doc = readWikiNote(wikiDir, note)
       if (!doc) {

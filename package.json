@@ -28,7 +28,9 @@
     "index": "tsx src/cli.ts index",
     "search": "tsx src/cli.ts search",
     "mcp": "tsx src/mcp-server.ts",
-    "verify": "tsx src/cli.ts verify"
+    "verify": "tsx src/cli.ts verify",
+    "demo:data": "tsx scripts/make-demo-data.ts",
+    "demo": "tsx src/cli.ts build-db --db data/demo.db --input examples/demo/telegram --discord-dir examples/demo/discord --whatsapp-dir examples/demo/whatsapp --x-dir examples/demo/x"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
