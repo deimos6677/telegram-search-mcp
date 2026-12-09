@@ -109,7 +109,15 @@ interface Row {
 
 function findQuoteElsewhere(db: DatabaseSync, segments: string[], skipPk: number | undefined): CitationResult['found_in'] {
   const longest = [...segments].sort((a, b) => b.length - a.length)[0]
-  const seg = ftsSegment(longest)
+  const tokens = ftsSegment(longest).split(' ').filter(Boolean)
+  // A quote may start or end mid-word ("...Hub is down"): edge Latin tokens may be partial, so leave them
+  // out of the FTS phrase. The exact in-order check below still runs on the full quote.
+  const isWord = (t: string | undefined) => Boolean(t) && !/[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}]/u.test(t!)
+  if (tokens.length > 2 && isWord(tokens[0]))
+    tokens.shift()
+  if (tokens.length > 2 && isWord(tokens[tokens.length - 1]))
+    tokens.pop()
+  const seg = tokens.join(' ')
   if (!seg)
     return []
   const rows = db.prepare(`

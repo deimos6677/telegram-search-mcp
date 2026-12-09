@@ -4,13 +4,13 @@
  *
  *   npx tsx eval/grade.ts eval/runs/*.json
  */
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { existsSync, readFileSync } from 'node:fs'
+import { basename, join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 
 interface Citation { chat_id: string, message_id: string, quote: string, sender?: string }
 interface Answer { id: string, answer: string, citations: Citation[] }
-interface Run { condition: string, model: string, verify: boolean, answers: Answer[], tool_calls?: Record<string, number> }
+interface Run { condition?: string, answers: Answer[], tool_calls?: Record<string, number> }
 interface Question { id: string, question: string, must: string[], must_not?: string[] }
 
 const root = join(import.meta.dirname, '..')
@@ -35,22 +35,40 @@ const contains = (text: string, q: string) => {
 }
 
 const table: string[] = []
-table.push('| condition | correct answers | quotes shown | exact in cited msg | wrong sender | wrong msg id (quote exists elsewhere) | not in any message | verify calls |')
-table.push('|---|---|---|---|---|---|---|---|')
+table.push('| condition | answers with all key facts | key facts covered | quotes shown | exact in cited msg | wrong sender | wrong msg id (quote exists elsewhere) | not in any message | tool calls (search / read / verify) |')
+table.push('|---|---|---|---|---|---|---|---|---|')
 const details: string[] = []
 
 for (const file of process.argv.slice(2)) {
   const run: Run = JSON.parse(readFileSync(file, 'utf8'))
+  run.condition ??= basename(file, '.json')
+  // tool usage comes from the MCP call log written by scripts/mcp-call.ts, not from the model's own report
+  const log = file.replace(/\.json$/, '.calls.jsonl')
+  if (existsSync(log)) {
+    run.tool_calls = {}
+    for (const line of readFileSync(log, 'utf8').split('\n').filter(Boolean)) {
+      const t = JSON.parse(line).tool as string
+      run.tool_calls[t] = (run.tool_calls[t] ?? 0) + 1
+    }
+  }
   let correct = 0
   let quotes = 0
   let exact = 0
   let wrongSender = 0
   let wrongId = 0
   let invented = 0
-  for (const q of questions) {
+  let facts = 0
+  let factsTotal = 0
+  const asked = questions.filter(q => run.answers.some(x => x.id === q.id))
+  for (const q of asked) {
     const a = run.answers.find(x => x.id === q.id)
     const text = a?.answer ?? ''
-    const ok = q.must.every(re => new RegExp(re, 'i').test(text)) && !(q.must_not ?? []).some(re => new RegExp(re, 'i').test(text))
+    // must_not is checked on the answer body only: quoting a superseded message in the Receipts list is fine
+    const body = text.split(/\n\s*\**receipts\**/i)[0]
+    const hit = q.must.filter(re => new RegExp(re, 'i').test(text)).length
+    facts += hit
+    factsTotal += q.must.length
+    const ok = hit === q.must.length && !(q.must_not ?? []).some(re => new RegExp(re, 'i').test(body))
     if (ok)
       correct++
     const issues: string[] = []
@@ -73,9 +91,9 @@ for (const file of process.argv.slice(2)) {
         issues.push(`not in any message: "${c.quote}"`)
       }
     }
-    details.push(`- ${run.condition} ${q.id}: ${ok ? 'correct' : 'WRONG'}${issues.length ? `; ${issues.join('; ')}` : ''}`)
+    details.push(`- ${run.condition} ${q.id}: ${ok ? 'correct' : `incomplete (${hit}/${q.must.length} key facts)`}${issues.length ? `; ${issues.join('; ')}` : ''}`)
   }
-  table.push(`| ${run.condition} | ${correct}/${questions.length} | ${quotes} | ${exact} | ${wrongSender} | ${wrongId} | ${invented} | ${run.tool_calls?.verify_citations ?? 0} |`)
+  table.push(`| ${run.condition} | ${correct}/${asked.length} | ${facts}/${factsTotal} | ${quotes} | ${exact} | ${wrongSender} | ${wrongId} | ${invented} | ${run.tool_calls?.search_messages ?? 0} / ${run.tool_calls?.read_context ?? 0} / ${run.tool_calls?.verify_citations ?? 0} |`)
 }
 
 console.log(table.join('\n'))

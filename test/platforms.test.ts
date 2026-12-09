@@ -157,6 +157,10 @@ test('verify_citations: catches invented, misattributed and misplaced quotes', a
     assert.equal(r.results[2].found_in?.[0].message_id, '1300000000000000002')
     assert.equal(r.results[3].found_in?.[0].message_id, '1300000000000000002')
     assert.match(r.results[1].note, /written by Sam/)
+
+    // quote starting mid-word still finds its real message
+    const partial = verifyCitations(dbPath, [{ chat_id: 'dc:900000000000000010', message_id: '1300000000000000001', quote: 'umped the timeout to 900s and it went' }])
+    assert.equal(partial.results[0].found_in?.[0].message_id, '1300000000000000002')
   })
 })
 

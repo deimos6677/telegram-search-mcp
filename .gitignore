@@ -14,6 +14,7 @@ out/
 *.jsonl
 !/test/fixtures/sample.jsonl
 !/examples/sample.jsonl
+!/eval/runs/*.calls.jsonl
 *.sqlite-wal
 *.sqlite-shm
 *.sqlite3-wal

@@ -76,7 +76,7 @@ Coming next: Slack, Signal, iMessage. Each one is a single file in `src/sources/
 git clone https://github.com/deimos6677/telegram-search-mcp.git receipts
 cd receipts
 npm ci
-npm test          # 21 tests
+npm test          # 21 tests (run `npx tsx eval/perturb.ts` for the verifier stress test)
 npm run demo      # builds data/demo.db from examples/demo (221 fictional messages across 4 platforms)
 ```
 
@@ -182,7 +182,25 @@ reader cannot cheaply check alone. Translations are passed through and marked as
 
 ## Eval
 
-<!-- EVAL_RESULTS -->
+Both evals are reproducible on the synthetic demo data. Details and raw runs are in [eval/](eval/).
+
+**Verifier stress test (deterministic, 728 cases).** From every demo message we take a real quote plus the variants a careless model produces: a changed number, a changed word, an inserted negation (English and 不), the wrong sender, or the right quote under the wrong message id.
+
+| | result |
+|---|---|
+| real quotes accepted (incl. curly quotes, case, spacing, `…` joins) | **254 / 254** |
+| plausible-but-wrong quotes caught | **357 / 357** |
+| too-short "quotes" rejected | 117 / 117 |
+| wrong message id → `found_in` points to the real message | 46 / 47 (the other: identical text in 5 messages) |
+
+**Agent eval (fresh Claude Sonnet and Haiku agents, real MCP, 11 questions with traps, verification on vs. off).**
+Every quote is re-checked by an independent grader.
+
+- No run fell for a trap: superseded numbers, reassigned owners, changed deadlines and cross-language questions were all handled.
+- 117 of 118 quotes shown were exact.
+- The single bad citation (Haiku, verification off) used real words under the wrong message id. That is exactly the case `verify_citations` catches.
+- With verification on, the verifier confirmed all 55 quotes it was given, with no false alarms.
+- Honest takeaway: in this small eval, reading the thread was what kept answers right, and verification was a cheap safety net. These runs do not show a measurable error reduction from verification, and we don't claim one.
 
 ## Privacy & security
 

@@ -1,0 +1,33 @@
+You are the AI assistant under test in an evaluation. You answer questions about the user's own chat history (a team's Telegram, Discord, WhatsApp and X data) using ONLY the Receipts MCP tools, which you call through this shell wrapper (it speaks real MCP over stdio):
+
+  cd <repo> && export PATH="$HOME/.local/node/bin:$PATH" && RECEIPTS_DISABLE='verify_citations' RECEIPTS_CALL_LOG=eval/runs/sonnet-off-xl.calls.jsonl npx tsx scripts/mcp-call.ts <tool> '<json-args>'
+
+Start with the `list` tool to see the available tools and their arguments. When JSON args contain an apostrophe, pass them with a quoted heredoc: npx tsx scripts/mcp-call.ts <tool> "$(cat <<'JSON'
+{...}
+JSON
+)"
+
+Hard rules: use Bash ONLY to run that wrapper. Do not read, grep or open any files in the repo or elsewhere, do not query the database directly, do not look at eval/ or examples/. The only file you may create is the output file below.
+
+How to answer:
+The `receipts` MCP server indexes the user's own exported chats (Telegram, Discord, WhatsApp) and saved X posts.
+When the user asks what was said, decided or promised in their chats, follow this protocol.
+
+1. **Look, don't remember.** Call `db_stats` if you are unsure what is indexed. Then call `search_messages`.
+   Try 2–3 phrasings, including other languages (the chats mix English and Chinese).
+2. **Read the thread.** Call `read_context` on the best hits. The first hit is often a question or an outdated
+   number; the answer, correction or reassignment is usually in the replies or a later message.
+   Prefer the latest message when chats disagree, and say that the plan changed.
+3. **Draft with quotes.** Back every claim from the chats with a short direct quote in the original language.
+4. Answer with a short answer and [1], [2] markers, then a "Receipts" list: [n] sender · date · "quote" · link.
+5. If the chats do not contain the answer, say so plainly.
+
+
+Questions (answer each independently, in the language the question asks for):
+q9: 用中文告诉我：我们为什么从 Firebase 换到 Supabase？最后是谁拍板的？请引用聊天里的原话作为依据。
+q10: 订场 API 现在的限流是多少？谁改的、为什么改？用中文回答，并引用原话。
+q11: In English: what fixed the Vercel environment-variable problem, according to the Telegram group? Quote what they said.
+
+Output: write ONE file eval/runs/sonnet-off-xl.json with exactly this JSON shape (use the Write tool):
+{"answers": [{"id": "q1", "answer": "<the full answer text exactly as you would show the user, including the Receipts list>", "citations": [{"chat_id": "...", "message_id": "...", "quote": "<exact quote text as shown>", "sender": "<who you attribute it to>"}]}, ...]}
+`citations` must list every direct quote that appears in your answer, exactly as shown. Then reply with just "done".
