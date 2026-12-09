@@ -53,13 +53,14 @@ AI:  120 requests per minute per user [2]. It was first set to 60 [1], but that
 | `search_messages` | Searches all platforms with one query: BM25 full-text plus alias expansion (k8s ↔ Kubernetes, 数据库 ↔ database). Covers any script, including English, accented Latin, Cyrillic, Chinese and Japanese. |
 | `read_context` | Returns the reply chain (up to 6 parents), the direct replies, and the surrounding messages in the same chat. |
 | `recent_messages` | Latest substantive messages, measured from the newest message in your export. |
-| `db_stats` | Shows what is indexed: counts per platform, date coverage, busiest chats, and the display timezone. |
+| `db_stats` | Shows what is indexed (demo or your data): counts per platform, date coverage, busiest chats, and the display timezone. |
+| `import_exports` | Adds your exports from a file, folder or `.zip` path, with the format auto-detected. It merges and skips duplicates, and only writes the local index. |
 | **`verify_citations`** | Checks quotes deterministically. Each quote comes back as `verified`, `not_in_message`, `message_not_found`, `wrong_sender` or `too_short`. Failed checks include the real text and `found_in`. |
 | `search_wiki` / `read_wiki` | Optional: Obsidian notes with links and backlinks, enabled by `TG_INTEL_WIKI_DIR`. |
 
 The server also ships a `grounded-answer` **MCP prompt** that runs search → read → draft → verify → answer.
 For clients without prompt support, such as Codex, the same protocol lives in [AGENTS.md](AGENTS.md).
-Every tool is annotated `readOnlyHint`.
+Every search and read tool is annotated `readOnlyHint`. `import_exports` is the only tool that writes, and it writes only the local index; set `RECEIPTS_ALLOW_IMPORT=0` to remove it.
 
 | Platform | Input | Status |
 | --- | --- | --- |
@@ -70,87 +71,107 @@ Every tool is annotated `readOnlyHint`.
 
 Coming next: Slack, Signal, iMessage. Each one is a single file in `src/sources/` that returns a list of `MessageRow`.
 
-## Try it in 2 minutes (synthetic demo data)
+## Try it in 2 minutes
+
+Receipts is built for **desktop AI agents that speak MCP**: Codex, Claude Desktop, Claude Code, Cursor and similar.
+You need [Node.js 22.13+](https://nodejs.org) and nothing else: no API keys, no accounts, no database server.
 
 ```bash
 git clone https://github.com/deimos6677/telegram-search-mcp.git receipts
 cd receipts
-npm ci
-npm test          # 21 tests (run `npx tsx eval/perturb.ts` for the verifier stress test)
-npm run demo      # builds data/demo.db from examples/demo (221 fictional messages across 4 platforms)
+npm install
+npm run setup
 ```
 
-The demo follows **Lumen**, a fictional five-person student team. They work across a Discord server,
-a bilingual (English/Chinese) Telegram group, a WhatsApp chat and an X account. Each scenario in the
-dataset hides a trap: a number that was later changed, a task that was reassigned, an opinion that
-looks like a decision, and a promise nobody followed up on.
+`setup` checks your Node version and builds a demo index. It then prints a **ready-to-paste config for Codex,
+Claude Code and Claude Desktop**, with absolute paths already filled in, so GUI apps that can't see your `PATH` still find Node.
+Paste the config, restart the client, and ask:
 
-You can call the tools directly over MCP without an AI client:
+> *What is the current rate limit on the booking API?*
 
-```bash
-npx tsx scripts/mcp-call.ts search_messages '{"query":"rate limit"}'
-npx tsx scripts/mcp-call.ts verify_citations '{"citations":[{"chat_id":"wa:lumen-team","message_id":"x","quote":"Leo will cut the demo video","sender":"Mia"}]}'
-```
+Until you import your own chats, the server answers from a **synthetic demo**. It follows **Lumen**, a fictional
+five-person student team that talks across a Discord server, a bilingual English/Chinese Telegram group,
+a WhatsApp chat and an X account (221 messages). Each scenario hides a trap: a number that was later changed,
+a task that was reassigned, an opinion that looks like a decision, and a promise nobody followed up on.
+`db_stats` says plainly when it is in demo mode.
 
-### Connect an AI client
+<details>
+<summary>Manual config (if you prefer)</summary>
 
-**Codex** (CLI, IDE extension and desktop app share `~/.codex/config.toml`; on Windows that is `%USERPROFILE%\.codex\config.toml`):
+Every client runs the same command: `<node> <repo>/bin/receipts.mjs mcp`. No environment variables are required.
 
 ```toml
+# Codex: ~/.codex/config.toml (shared by CLI, IDE extension and app). On Windows: %USERPROFILE%\.codex\config.toml
 [mcp_servers.receipts]
-command = "node"
-args = ['C:\path\to\receipts\node_modules\tsx\dist\cli.mjs', 'C:\path\to\receipts\src\mcp-server.ts']
+command = 'C:\Program Files\nodejs\node.exe'
+args = ['C:\path\to\receipts\bin\receipts.mjs', 'mcp']
 startup_timeout_sec = 30
-
-[mcp_servers.receipts.env]
-TG_INTEL_DB = 'C:\path\to\receipts\data\demo.db'
-TG_INTEL_TZ = "UTC"
 ```
-
-Run Codex inside the repo folder so it also loads [AGENTS.md](AGENTS.md), which holds the answer-with-receipts protocol.
-
-**Claude Desktop / Claude Code / Cursor** (`mcpServers` JSON):
 
 ```json
-{
-  "mcpServers": {
-    "receipts": {
-      "command": "node",
-      "args": ["/abs/path/receipts/node_modules/tsx/dist/cli.mjs", "/abs/path/receipts/src/mcp-server.ts"],
-      "env": { "TG_INTEL_DB": "/abs/path/receipts/data/demo.db" }
-    }
-  }
-}
+// Claude Desktop (claude_desktop_config.json), Cursor, others: merge into "mcpServers"
+{ "receipts": { "command": "/usr/local/bin/node", "args": ["/abs/path/receipts/bin/receipts.mjs", "mcp"] } }
 ```
 
-Then ask: *"Who is making our demo video and when is the rough cut due?"*
+```bash
+claude mcp add receipts -- node /abs/path/receipts/bin/receipts.mjs mcp     # Claude Code
+codex mcp add receipts -- node /abs/path/receipts/bin/receipts.mjs mcp      # Codex
+```
+
+For Codex, run it inside the repo folder so it also loads [AGENTS.md](AGENTS.md), which holds the answer-with-receipts protocol.
+Optional environment variables:
+- `TG_INTEL_DB`: index path (default `<repo>/data/intel.db`);
+- `TG_INTEL_TZ`: display timezone (default UTC);
+- `TG_INTEL_CONFIG`: private config;
+- `RECEIPTS_ALLOW_IMPORT=0`: turns off the import tool, so the server is strictly read-only.
+</details>
 
 ## Use your own chats
 
-Receipts never logs in anywhere. It reads export files you already have.
+**1. Export.** Receipts never logs in anywhere. It reads export files you already have.
 
 | Platform | How to export |
 | --- | --- |
-| Telegram | Telegram Desktop → open the chat → ⋮ → **Export chat history** → Format: **JSON**, untick media. Put `result.json` in a folder. |
+| Telegram | Telegram Desktop → open the chat → ⋮ → **Export chat history** → Format: **JSON** (not HTML), media off |
+| WhatsApp | WhatsApp's export lives in the phone app: chat → ⋮ / contact name → **Export chat** → **Without media**. Send the `.txt` (Android) or `.zip` (iOS) to your computer; either works. Everything after that happens on the computer. |
 | Discord | [DiscordChatExporter](https://github.com/Tyrrrz/DiscordChatExporter) → format **JSON**. Use a **bot token** that a server admin invited with the *Message Content* intent. Exporting with your personal user token is against Discord's Terms of Service. |
-| WhatsApp | Chat → ⋮ / contact name → **Export chat** → **Without media**. Put the `.txt` in a folder. |
 | X | `posts-<handle>.json` = `[{"id": "/handle/status/123", "at": "<ISO date>", "text": "…"}]` |
 
+**2. Import.** Either ask your AI:
+
+> *Import my chat exports from ~/Downloads*
+
+or use the terminal:
+
 ```bash
-npx tsx src/cli.ts build-db --db data/intel.db \
-  --input ./exports/telegram --discord-dir ./exports/discord \
-  --whatsapp-dir ./exports/whatsapp --x-dir ./exports/x
+npm run import -- ~/Downloads                     # files, folders or .zip; formats are detected automatically
 ```
 
-A rebuild is atomic. If no messages are found, the build refuses to replace your existing index.
-The MCP server opens the database read-only on every call, so rebuilds show up without a restart.
+Real output from importing the demo exports out of a `Downloads` folder:
+
+```
+$ npm run import -- Downloads
+✓ telegram-json      60  Downloads/Telegram Desktop/ChatExport_2026-12-04/result.json
+✓ whatsapp           54  Downloads/WhatsApp Chat with Lumen Team.txt
+✓ discord            52  Downloads/lumen-hack-backend.json
+✓ discord            42  Downloads/lumen-hack-general.json
+· telegram-html       0  Downloads/messages.html  (Telegram HTML export is not supported: in Telegram Desktop choose "Export chat history" -> Format: JSON)
+
+208 new messages, 0 already indexed -> …/data/intel.db
+index now: 208 messages (Telegram 60, Discord 94, WhatsApp 54, X 0)
+```
+
+Re-importing is safe because duplicates are skipped, so you can add a new export at any time.
+After your first import the server searches your data instead of the demo, with no restart needed.
+Everything stays in a local SQLite file.
 
 <details>
-<summary>Optional config (<code>TG_INTEL_CONFIG</code>), timezone, JSONL format</summary>
+<summary>Advanced: full rebuild, private config, JSONL</summary>
 
-- `TG_INTEL_TZ`: IANA timezone for all displayed dates (default `UTC`). Every date carries its zone label.
-- `TG_INTEL_CONFIG`: a JSON file kept *outside* the repo. Pass it to `build-db --config`, and also set it in the MCP
-  server's `env`, because aliases are applied at query time. See [examples/config.example.json](examples/config.example.json).
+- Full rebuild from folders: `npx tsx src/cli.ts build-db --db data/intel.db --input <telegram> --discord-dir <dir> --whatsapp-dir <dir> --x-dir <dir>`.
+  It is atomic, and it refuses to replace the index when it finds no messages. You can also run `import --replace`.
+- `TG_INTEL_CONFIG` is a JSON file kept *outside* the repo, holding chat names, excluded chats and extra aliases.
+  Set it in the MCP server's `env` as well, because aliases are applied at query time. See [examples/config.example.json](examples/config.example.json).
 
 ```json
 {
@@ -162,6 +183,8 @@ The MCP server opens the database read-only on every call, so rebuilds show up w
 ```
 
 Telegram JSONL (one object per line): `{"id","chatId","senderId","senderName","timestamp","text","replyToId"?,"links"?,"deletedAt"?}`.
+
+You can call any tool without an AI client: `npx tsx scripts/mcp-call.ts search_messages '{"query":"rate limit"}'`.
 </details>
 
 ## How verification works
@@ -206,7 +229,7 @@ Every quote is re-checked by an independent grader.
 
 - Everything runs locally. Building, searching and verifying need no account, token or network access.
   Collecting the exports is up to you, using each platform's own export feature.
-- The MCP server is read-only. It never writes to the index, never sends messages, and never connects to any chat service.
+- The MCP server never sends messages and never connects to any chat service. Apart from `import_exports`, which adds your files to the local index and can be disabled, every tool is read-only.
 - Your MCP client sees only what its tools return. If that client uses a hosted model, the client's data policy applies.
 - Keep real exports and databases in `data/` (git-ignored). The demo data is fully synthetic.
 
@@ -226,7 +249,11 @@ src/
   db.ts           index build (SQLite FTS5), search, context, stats
   verify.ts       verify_citations
   mcp-server.ts   MCP tools + grounded-answer prompt
-  cli.ts          build-db · query-db · context · verify · db-stats
+  detect.ts       format auto-detection + zip reader
+  import.ts       import into the index, default paths, demo fallback
+  setup.ts        `npm run setup` config printer
+  cli.ts          setup · import · build-db · query-db · context · verify · db-stats
+bin/receipts.mjs  single entry point (`mcp`, `setup`, `import`, …)
 scripts/          make-demo-data.ts · mcp-call.ts
 eval/             questions, grader, results
 examples/demo/    synthetic multi-platform dataset

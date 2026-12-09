@@ -34,9 +34,10 @@ Receipts 的出发点是：**AI 帮你掌握信息，而不是替你做全部判
 | `recent_messages` | 列出最近有实质内容的消息，时间窗口以导出数据里最新一条消息为基准。 |
 | `db_stats` | 显示库里有什么：各平台条数、时间范围、最活跃的会话，以及显示用的时区。 |
 | **`verify_citations`** | 确定性地核验引用。每句引用的结果是 `verified`、`not_in_message`、`message_not_found`、`wrong_sender`、`too_short` 之一，失败时附带真实原文和 `found_in`。 |
+| `import_exports` | 导入本机的导出文件（文件、文件夹或 zip 都可以），格式自动识别、增量合并，只写本地索引 |
 | `search_wiki` / `read_wiki` | 可选，用于检索 Obsidian 笔记，设置 `TG_INTEL_WIKI_DIR` 后启用。 |
 
-服务端还提供 `grounded-answer` **MCP prompt**，流程是检索 → 读上下文 → 起草 → 核验 → 回答。Codex 等不支持 MCP prompt 的客户端，可以读 [AGENTS.md](AGENTS.md) 里同样的流程。所有工具都标注了 `readOnlyHint`。
+服务端还提供 `grounded-answer` **MCP prompt**，流程是检索 → 读上下文 → 起草 → 核验 → 回答。Codex 等不支持 MCP prompt 的客户端，可以读 [AGENTS.md](AGENTS.md) 里同样的流程。检索类工具都标注了 `readOnlyHint`。
 
 | 平台 | 输入 | 状态 |
 | --- | --- | --- |
@@ -45,33 +46,40 @@ Receipts 的出发点是：**AI 帮你掌握信息，而不是替你做全部判
 | Discord | [DiscordChatExporter](https://github.com/Tyrrrz/DiscordChatExporter) 导出的 JSON，每个频道一个文件 | ✅ 新增 |
 | WhatsApp | "导出聊天"选"不含媒体"得到的 `.txt`（Android 和 iOS，英文界面） | 🧪 预览 |
 
-## 两分钟试用（合成演示数据）
+## 两分钟试用
+
+Receipts 面向**电脑端支持 MCP 的 AI agent**，例如 Codex、Claude Desktop、Claude Code、Cursor。只需要 [Node.js 22.13+](https://nodejs.org)，不需要 API key、账号或数据库服务。
 
 ```bash
 git clone https://github.com/deimos6677/telegram-search-mcp.git receipts
-cd receipts && npm ci
-npm test          # 21 个测试
-npm run demo      # 用 examples/demo 生成 data/demo.db（4 个平台，共 221 条虚构消息）
-npx tsx scripts/mcp-call.ts search_messages '{"query":"rate limit"}'
+cd receipts
+npm install
+npm run setup
 ```
 
-演示数据讲的是虚构学生团队 **Lumen** 的故事，场景分布在 Discord、中英双语的 Telegram 群、WhatsApp 和 X 上。数据里埋了几类陷阱：后来被改掉的数字、改派给别人的任务、看着像决定其实只是个人意见的发言，以及许诺了却没有下文的事。
+`setup` 会检查 Node 版本，生成演示库，并打印出可以直接粘贴的 **Codex、Claude Code、Claude Desktop 配置**。配置里的绝对路径都已填好，图形界面应用找不到 `node` 的问题也一并解决。粘贴配置、重启客户端后，直接提问：
 
-在 Codex、Claude Desktop 等客户端里的接入配置见英文 README 的 *Connect an AI client* 一节。
+> *What is the current rate limit on the booking API?*
+
+还没导入自己的数据时，服务端使用**合成演示数据**。这是虚构学生团队 Lumen 的 221 条消息，分布在 Discord、中英双语的 Telegram 群、WhatsApp 和 X 上，里面埋了几类陷阱：后来被改掉的数字、改派给别人的任务、看着像决定的个人意见，以及许诺了却没有下文的事。`db_stats` 会明确标出当前是演示模式。
 
 ## 用自己的数据
 
-Receipts 不登录任何平台，只读取你已经导出的文件。
+**1. 导出**：Receipts 不登录任何平台，只读取你已有的导出文件。
+
+| 平台 | 导出方法 |
+| --- | --- |
+| Telegram | Telegram Desktop → 打开聊天 → ⋮ → **Export chat history** → 格式选 **JSON**（不要选 HTML），不勾选媒体 |
+| WhatsApp | 导出功能只在手机 App 上有：聊天 → ⋮ 或点联系人名 → **导出聊天** → **不含媒体**。把得到的 `.txt`（Android）或 `.zip`（iOS）传到电脑，后续都在电脑上完成 |
+| Discord | 用 [DiscordChatExporter](https://github.com/Tyrrrz/DiscordChatExporter) 导出 **JSON**。请使用服务器管理员邀请的 bot token，并开启 Message Content intent。用个人账号的 token 导出违反 Discord 服务条款 |
+
+**2. 导入**：直接对 AI 说"把我下载文件夹里的聊天导出导入进来"，或者在终端运行：
 
 ```bash
-npx tsx src/cli.ts build-db --db data/intel.db \
-  --input ./exports/telegram --discord-dir ./exports/discord \
-  --whatsapp-dir ./exports/whatsapp --x-dir ./exports/x
+npm run import -- ~/Downloads     # 文件、文件夹、zip 都可以，格式自动识别，重复导入会自动跳过
 ```
 
-- Discord 请使用服务器管理员邀请的 **bot token**，并开启 Message Content intent。用个人账号的 token 导出违反 Discord 服务条款。
-- `TG_INTEL_TZ` 设置显示时区（IANA 名称，默认 UTC），每个时间后面都会标注时区。
-- `TG_INTEL_CONFIG` 是放在仓库外的私有配置，内容包括群名映射、排除列表和自定义别名。别名在查询时才生效，所以 MCP 服务端的 `env` 里也要设置这个变量。
+导入之后，服务端自动改为检索你自己的数据，不需要重启。所有数据都保存在本地的一个 SQLite 文件里。
 
 ## 核验规则
 
@@ -83,7 +91,7 @@ npx tsx src/cli.ts build-db --db data/intel.db \
 ## 隐私
 
 - 全部在本地运行。建库、检索、核验都不需要账号、token 或网络。
-- MCP 服务端只读，不写库、不发消息，也不连接任何聊天平台。
+- MCP 服务端不发消息，也不连接任何聊天平台。除了 `import_exports` 会把你的文件写进本地索引（可用 `RECEIPTS_ALLOW_IMPORT=0` 关闭），其余工具都是只读的。
 - 真实数据放在 `data/` 目录，该目录已被 Git 忽略。演示数据全部是合成的。
 
 ## 开发历程与 AI 协助
