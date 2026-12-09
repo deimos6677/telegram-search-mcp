@@ -35,7 +35,7 @@ test('MCP server exposes search and read tools', async () => {
     const tools = await client.listTools()
     assert.deepEqual(
       tools.tools.map(tool => tool.name).sort(),
-      ['db_stats', 'read_context', 'recent_messages', 'search_messages', 'verify_citations'],
+      ['db_stats', 'import_exports', 'read_context', 'recent_messages', 'search_messages', 'verify_citations'],
     )
 
     const search = await client.callTool({

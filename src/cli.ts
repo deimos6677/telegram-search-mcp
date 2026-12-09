@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs'
 
 import type { SourceFilter } from './db.ts'
 import { buildIntelDb, getIntelDbStats, queryIntelDb, readMessageContext } from './db.ts'
+import { importExports, userDbPath } from './import.ts'
+import { printSetup } from './setup.ts'
 import { verifyCitations } from './verify.ts'
 import { searchMessages } from './search.ts'
 import { buildIndex, loadIndex, saveIndex } from './store.ts'
@@ -29,6 +31,7 @@ const { positionals, values } = parseArgs({
     entities: { type: 'string' },
     'min-score': { type: 'string', default: '0.35' },
     json: { type: 'boolean', default: false },
+    replace: { type: 'boolean', default: false },
   },
 })
 
@@ -40,7 +43,31 @@ function fail(message: string): never {
   process.exit(1)
 }
 
-if (command === 'index') {
+if (command === 'setup') {
+  printSetup()
+}
+else if (command === 'import') {
+  const paths = positionals.slice(1)
+  if (!paths.length)
+    fail('usage: receipts import <file|folder|zip>... [--db <intel.db>] [--replace]\n  formats are detected automatically (Telegram JSON, Discord, WhatsApp .txt/.zip, X)')
+  const dbPath = values.db ?? userDbPath()
+  const report = importExports(dbPath, paths, { replace: Boolean(values.replace), configPath: values.config })
+  if (json) {
+    console.log(JSON.stringify(report, null, 2))
+  }
+  else {
+    for (const f of report.files)
+      console.log(`${f.messages ? '✓' : '·'} ${f.format.padEnd(14)} ${String(f.messages).padStart(6)}  ${f.file}${f.note ? `  (${f.note})` : ''}`)
+    console.log(`\n${report.added} new messages, ${report.already_indexed} already indexed -> ${report.db}`)
+    const t = report.totals
+    console.log(`index now: ${t.totalMessages} messages (Telegram ${t.tgMessages}, Discord ${t.discordMessages}, WhatsApp ${t.waMessages}, X ${t.xMessages})`)
+    if (report.hint) {
+      console.log(`\n${report.hint}`)
+      process.exitCode = 1
+    }
+  }
+}
+else if (command === 'index') {
   if (!values.input || !values.out)
     fail('usage: telegram-search-mcp index --input <jsonl-dir> --out <threads.json>')
   const entities = values.entities
@@ -171,7 +198,10 @@ else if (command === 'stats') {
   console.log(JSON.stringify(stats, null, 2))
 }
 else {
-  console.log(`telegram-search-mcp
+  console.log(`receipts (telegram-search-mcp)
+
+  setup     check Node, build the demo index, print ready-to-paste MCP configs
+  import    <file|folder|zip>... [--db <intel.db>] [--replace]   auto-detects Telegram / Discord / WhatsApp / X exports
 
   build-db  --db <intel.db> [--input <telegram-dir>] [--x-dir <dir>] [--discord-dir <dir>] [--whatsapp-dir <dir>] [--names <json>] [--config <json>]
   query-db  <query> --db <intel.db> [--source all|tg|x|discord|wa] [--chat <chat>] [--days 0] [--limit 25]

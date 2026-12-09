@@ -22,6 +22,10 @@ const SKIP_BODY = [
   /^this message was deleted\.?$/i,
   /^you deleted this message\.?$/i,
   /^null$/i,
+  /^missed (voice|video|group voice|group video) call/i,
+  /^waiting for this message/i,
+  /^(you|this message) (was|were)? ?(deleted|removed)/i,
+  /^<(video|image|audio|sticker|gif|document) omitted>$/i,
 ]
 const EDITED_SUFFIX = /\s*<this message was edited>$/i
 
@@ -36,6 +40,11 @@ interface RawEntry {
   second: number
   ampm: string | undefined
   rest: string
+}
+
+export function looksLikeWhatsApp(content: string): boolean {
+  const lines = content.replace(/^\uFEFF/, '').split(/\r?\n/, 30)
+  return lines.filter(l => parseHeader(l.replace(BIDI_MARKS, '').replace(/[\u202F\u00A0]/g, ' '))?.rest.includes(': ')).length >= 1
 }
 
 function parseHeader(line: string): RawEntry | null {
@@ -80,8 +89,9 @@ function toUnix(e: RawEntry, order: DateOrder): number {
   return Math.floor(Date.UTC(year, month - 1, day, hour, e.minute, e.second) / 1000)
 }
 
-function chatNameFromFile(file: string): string {
-  const base = basename(file, '.txt')
+/** "WhatsApp Chat with Study Group.txt" / "WhatsApp Chat - Family.zip" -> chat name */
+export function whatsappChatName(file: string): string {
+  const base = basename(file).replace(/\.(txt|zip)$/i, '')
   const m = base.match(/^WhatsApp Chat (?:with|-) (.+)$/i)
   return (m ? m[1] : base).trim()
 }
@@ -139,6 +149,6 @@ export function importWhatsApp(dir: string, ctx: ImportContext): MessageRow[] {
     return []
   const rows: MessageRow[] = []
   for (const file of readdirSync(dir).filter(name => name.endsWith('.txt')).sort())
-    rows.push(...parseWhatsAppText(readFileSync(join(dir, file), 'utf8'), chatNameFromFile(file), ctx))
+    rows.push(...parseWhatsAppText(readFileSync(join(dir, file), 'utf8'), whatsappChatName(file), ctx))
   return rows
 }

@@ -232,98 +232,113 @@ export function buildIntelDb(options: BuildDbOptions): DbBuildStats {
     ...(options.whatsappDir ? importWhatsApp(options.whatsappDir, ctx) : []),
   ]
 
-  const seen = new Set<string>()
-  const rows: MessageRow[] = []
-  const counts: Record<SourceCode, number> = { tg: 0, x: 0, discord: 0, wa: 0 }
-  const chatStats: DbBuildStats['chats'] = {}
-  for (const row of imported) {
-    const uniq = `${row.source}:${row.chatId}:${row.msgId}`
-    if (seen.has(uniq))
-      continue
-    seen.add(uniq)
-    rows.push(row)
-    counts[row.source]++
-    const prev = chatStats[row.chatId] ?? { source: row.source, name: row.chatName, count: 0, lastTimestamp: 0 }
-    prev.count++
-    if (row.timestamp > prev.lastTimestamp)
-      prev.lastTimestamp = row.timestamp
-    chatStats[row.chatId] = prev
-  }
-
+  const rows = dedupeRows(imported)
   // build-db replaces the whole table, so a wrong or empty input dir must not wipe the existing db
   if (!rows.length) {
     const inputs = [options.exportDir, options.xDir, options.discordDir, options.whatsappDir].filter(Boolean).join(', ')
     throw new Error(`no messages found in ${inputs || '(no input given)'}; refusing to replace existing db`)
   }
+  const { stats } = writeIndex(options.dbPath, rows, 'replace')
+  if (options.statsOutPath)
+    writeFileSync(options.statsOutPath, `${JSON.stringify(stats, null, 2)}\n`, 'utf8')
+  return stats
+}
 
+function dedupeRows(rows: MessageRow[]): MessageRow[] {
+  const seen = new Set<string>()
+  return rows.filter((row) => {
+    const uniq = `${row.source}:${row.chatId}:${row.msgId}`
+    if (seen.has(uniq))
+      return false
+    seen.add(uniq)
+    return true
+  })
+}
+
+const SCHEMA = `
+  PRAGMA journal_mode = WAL;
+  PRAGMA synchronous = NORMAL;
+  PRAGMA temp_store = MEMORY;
+  CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+  CREATE TABLE IF NOT EXISTS messages (
+    pk INTEGER PRIMARY KEY,
+    source TEXT NOT NULL,
+    chat_id TEXT NOT NULL,
+    chat_name TEXT NOT NULL,
+    msg_id TEXT NOT NULL,
+    sender_id TEXT NOT NULL,
+    sender_name TEXT NOT NULL,
+    timestamp INTEGER NOT NULL,
+    reply_to_id TEXT,
+    text TEXT NOT NULL,
+    url TEXT NOT NULL,
+    UNIQUE(source, chat_id, msg_id)
+  );
+  CREATE INDEX IF NOT EXISTS idx_messages_chat_ts ON messages(chat_id, timestamp, pk);
+  CREATE INDEX IF NOT EXISTS idx_messages_ts ON messages(timestamp DESC);
+  CREATE INDEX IF NOT EXISTS idx_messages_reply ON messages(chat_id, reply_to_id);
+  CREATE VIRTUAL TABLE IF NOT EXISTS messages_fts USING fts5(seg, sender, chat, tokenize = 'unicode61');
+`
+
+function computeStats(db: DatabaseSync): DbBuildStats {
+  const counts: Record<SourceCode, number> = { tg: 0, x: 0, discord: 0, wa: 0 }
+  const chats: DbBuildStats['chats'] = {}
+  const perChat = db.prepare(`
+    SELECT source, chat_id, MAX(chat_name) AS name, COUNT(*) AS count, MAX(timestamp) AS last
+    FROM messages GROUP BY source, chat_id
+  `).all() as Array<{ source: SourceCode, chat_id: string, name: string, count: number, last: number }>
+  for (const c of perChat) {
+    counts[c.source] = (counts[c.source] ?? 0) + Number(c.count)
+    chats[c.chat_id] = { source: c.source, name: c.name, count: Number(c.count), lastTimestamp: Number(c.last) }
+  }
+  return {
+    tgMessages: counts.tg,
+    xMessages: counts.x,
+    discordMessages: counts.discord,
+    waMessages: counts.wa,
+    totalMessages: Object.values(counts).reduce((a, b) => a + b, 0),
+    chats,
+    builtAt: new Date().toISOString(),
+  }
+}
+
+/**
+ * Write rows into the index atomically.
+ * replace: the index becomes exactly these rows. merge: add rows that are not there yet (same source/chat/msg id = skip).
+ */
+export function writeIndex(dbPath: string, input: MessageRow[], mode: 'replace' | 'merge'): { added: number, skipped: number, stats: DbBuildStats } {
+  const rows = dedupeRows(input)
   rows.sort((a, b) => a.timestamp - b.timestamp || a.chatId.localeCompare(b.chatId) || a.msgId.localeCompare(b.msgId, 'en', { numeric: true }))
-
-  mkdirSync(dirname(options.dbPath), { recursive: true })
-  const db = new DatabaseSync(options.dbPath)
+  mkdirSync(dirname(dbPath), { recursive: true })
+  const db = new DatabaseSync(dbPath)
   try {
-    db.exec(`
-      PRAGMA journal_mode = WAL;
-      PRAGMA synchronous = NORMAL;
-      PRAGMA temp_store = MEMORY;
-      CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
-      CREATE TABLE IF NOT EXISTS messages (
-        pk INTEGER PRIMARY KEY,
-        source TEXT NOT NULL,
-        chat_id TEXT NOT NULL,
-        chat_name TEXT NOT NULL,
-        msg_id TEXT NOT NULL,
-        sender_id TEXT NOT NULL,
-        sender_name TEXT NOT NULL,
-        timestamp INTEGER NOT NULL,
-        reply_to_id TEXT,
-        text TEXT NOT NULL,
-        url TEXT NOT NULL,
-        UNIQUE(source, chat_id, msg_id)
-      );
-      CREATE INDEX IF NOT EXISTS idx_messages_chat_ts ON messages(chat_id, timestamp, pk);
-      CREATE INDEX IF NOT EXISTS idx_messages_ts ON messages(timestamp DESC);
-      CREATE INDEX IF NOT EXISTS idx_messages_reply ON messages(chat_id, reply_to_id);
-      CREATE VIRTUAL TABLE IF NOT EXISTS messages_fts USING fts5(seg, sender, chat, tokenize = 'unicode61');
-    `)
-
+    db.exec(SCHEMA)
     const insertMsg = db.prepare(`
-      INSERT INTO messages (pk, source, chat_id, chat_name, msg_id, sender_id, sender_name, timestamp, reply_to_id, text, url)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT OR IGNORE INTO messages (source, chat_id, chat_name, msg_id, sender_id, sender_name, timestamp, reply_to_id, text, url)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `)
-    const insertFts = db.prepare(`
-      INSERT INTO messages_fts (rowid, seg, sender, chat)
-      VALUES (?, ?, ?, ?)
-    `)
-    const putMeta = db.prepare(`INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)`)
-
-    const stats: DbBuildStats = {
-      tgMessages: counts.tg,
-      xMessages: counts.x,
-      discordMessages: counts.discord,
-      waMessages: counts.wa,
-      totalMessages: rows.length,
-      chats: chatStats,
-      builtAt: new Date().toISOString(),
-    }
+    const insertFts = db.prepare('INSERT INTO messages_fts (rowid, seg, sender, chat) VALUES (?, ?, ?, ?)')
+    let added = 0
     db.exec('BEGIN IMMEDIATE')
     try {
-      db.exec('DELETE FROM messages; DELETE FROM messages_fts;')
-      for (let i = 0; i < rows.length; i++) {
-        const r = rows[i]
-        const pk = i + 1
-        insertMsg.run(pk, r.source, r.chatId, r.chatName, r.msgId, r.senderId, r.senderName, r.timestamp, r.replyToId, r.text, r.url)
-        insertFts.run(pk, ftsSegment(r.text), ftsSegment(r.senderName), ftsSegment(r.chatName))
+      if (mode === 'replace')
+        db.exec('DELETE FROM messages; DELETE FROM messages_fts;')
+      for (const r of rows) {
+        const res = insertMsg.run(r.source, r.chatId, r.chatName, r.msgId, r.senderId, r.senderName, r.timestamp, r.replyToId, r.text, r.url)
+        if (!res.changes)
+          continue
+        added++
+        insertFts.run(Number(res.lastInsertRowid), ftsSegment(r.text), ftsSegment(r.senderName), ftsSegment(r.chatName))
       }
-      putMeta.run('stats', JSON.stringify(stats))
+      const stats = computeStats(db)
+      db.prepare('INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)').run('stats', JSON.stringify(stats))
       db.exec('COMMIT')
+      return { added, skipped: rows.length - added, stats }
     }
     catch (error) {
       db.exec('ROLLBACK')
       throw error
     }
-    if (options.statsOutPath)
-      writeFileSync(options.statsOutPath, `${JSON.stringify(stats, null, 2)}\n`, 'utf8')
-    return stats
   }
   finally {
     db.close()
@@ -490,7 +505,7 @@ export function readMessageContext(
 
     // Direct replies to target
     const directReplies = db.prepare(`
-      SELECT * FROM messages WHERE chat_id = ? AND reply_to_id = ? ORDER BY pk ASC LIMIT 20
+      SELECT * FROM messages WHERE chat_id = ? AND reply_to_id = ? ORDER BY timestamp ASC, pk ASC LIMIT 20
     `).all(options.chat_id, options.message_id) as Array<Record<string, unknown>>
     for (const reply of directReplies) {
       if (!collected.has(Number(reply.pk)))
@@ -499,22 +514,24 @@ export function readMessageContext(
 
     // Surrounding chronological window in the same chat
     const prevRows = db.prepare(`
-      SELECT * FROM messages WHERE chat_id = ? AND pk < ? ORDER BY pk DESC LIMIT ?
-    `).all(options.chat_id, Number(target.pk), before) as Array<Record<string, unknown>>
+      SELECT * FROM messages WHERE chat_id = ? AND (timestamp < ? OR (timestamp = ? AND pk < ?))
+      ORDER BY timestamp DESC, pk DESC LIMIT ?
+    `).all(options.chat_id, Number(target.timestamp), Number(target.timestamp), Number(target.pk), before) as Array<Record<string, unknown>>
     for (const row of prevRows) {
       if (!collected.has(Number(row.pk)))
         collected.set(Number(row.pk), { row, role: 'context' })
     }
     const nextRows = db.prepare(`
-      SELECT * FROM messages WHERE chat_id = ? AND pk > ? ORDER BY pk ASC LIMIT ?
-    `).all(options.chat_id, Number(target.pk), after) as Array<Record<string, unknown>>
+      SELECT * FROM messages WHERE chat_id = ? AND (timestamp > ? OR (timestamp = ? AND pk > ?))
+      ORDER BY timestamp ASC, pk ASC LIMIT ?
+    `).all(options.chat_id, Number(target.timestamp), Number(target.timestamp), Number(target.pk), after) as Array<Record<string, unknown>>
     for (const row of nextRows) {
       if (!collected.has(Number(row.pk)))
         collected.set(Number(row.pk), { row, role: 'context' })
     }
 
     const messages = [...collected.values()]
-      .sort((a, b) => Number(a.row.pk) - Number(b.row.pk))
+      .sort((a, b) => Number(a.row.timestamp) - Number(b.row.timestamp) || Number(a.row.pk) - Number(b.row.pk))
       .map(({ row, role }) => ({
         role,
         message_id: String(row.msg_id),

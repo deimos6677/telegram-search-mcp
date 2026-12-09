@@ -12,15 +12,24 @@ import {
   readWikiNote,
   searchWiki,
 } from './db.ts'
+import { ensureDemoDb, importExports, userDbPath } from './import.ts'
 import { verifyCitations } from './verify.ts'
 
-const dbPath = process.env.TG_INTEL_DB ?? 'data/intel.db'
 const wikiDir = process.env.TG_INTEL_WIKI_DIR ?? ''
+const allowImport = process.env.RECEIPTS_ALLOW_IMPORT !== '0'
 
-if (!existsSync(dbPath)) {
-  console.error(`failed to find SQLite db at ${dbPath}`)
-  console.error('set TG_INTEL_DB or run: npm run build-db -- --db <intel.db> --input <telegram-dir> [--x-dir|--discord-dir|--whatsapp-dir <dir>]')
-  process.exit(1)
+// Zero-config start: use your index if it exists; otherwise fall back to the synthetic demo data,
+// so a fresh install can be tried immediately and real exports can be added later with import_exports.
+const userDb = userDbPath()
+let dbPath = userDb
+let demoMode = false
+if (!existsSync(userDb)) {
+  if (process.env.TG_INTEL_DB && !allowImport) {
+    console.error(`failed to find SQLite db at ${userDb}`)
+    process.exit(1)
+  }
+  dbPath = ensureDemoDb()
+  demoMode = true
 }
 
 const server = new McpServer({ name: 'receipts', version: '0.3.0' })
@@ -90,10 +99,15 @@ server.tool(
 
 server.tool(
   'db_stats',
-  'What is indexed: message counts per platform, date coverage, busiest chats, and the timezone used for all dates. Call first when unsure what data exists.',
+  'What is indexed (demo data or the user\'s own): message counts per platform, date coverage, busiest chats, and the timezone used for all dates. Call first when unsure what data exists.',
   {},
   READ_ONLY,
-  async () => json(getIntelDbStats(dbPath)),
+  async () => json({
+    index: demoMode
+      ? `DEMO MODE: synthetic sample data (fictional team "Lumen"). ${allowImport ? 'To search the user\'s own chats, ask for their export files and call import_exports.' : ''}`
+      : `user data (${dbPath})`,
+    ...getIntelDbStats(dbPath),
+  }),
 )
 
 server.tool(
@@ -116,6 +130,35 @@ server.tool(
   READ_ONLY,
   async ({ citations }) => json(verifyCitations(dbPath, citations)),
 )
+
+if (allowImport) {
+  server.tool(
+    'import_exports',
+    'Add the user\'s own chat exports to the local index. Give file, folder or .zip paths on this computer '
+    + '(e.g. "~/Downloads" or "C:\\Users\\me\\Downloads\\WhatsApp Chat - Family.zip"); formats are detected automatically: '
+    + 'Telegram Desktop JSON (result.json), DiscordChatExporter JSON, WhatsApp "Export chat" .txt/.zip, X posts-<handle>.json. '
+    + 'Merges by default (re-importing is safe: duplicates are skipped). Only writes the local index; never contacts any chat service. '
+    + 'After the first import the demo data is no longer searched.',
+    {
+      paths: z.array(z.string().min(1)).min(1).max(50).describe('Files, folders or .zip archives; ~ is expanded'),
+      replace: z.boolean().optional().describe('true = the index becomes exactly these exports (default false = merge)'),
+    },
+    { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    async ({ paths, replace }) => {
+      try {
+        const report = importExports(userDb, paths, { replace })
+        if (report.added > 0 || existsSync(userDb)) {
+          dbPath = userDb
+          demoMode = false
+        }
+        return json(report)
+      }
+      catch (error) {
+        return { content: [{ type: 'text', text: `import failed: ${(error as Error).message}` }], isError: true }
+      }
+    },
+  )
+}
 
 server.prompt(
   'grounded-answer',
@@ -177,4 +220,4 @@ if (wikiDir && existsSync(wikiDir)) {
 }
 
 await server.connect(new StdioServerTransport())
-console.error(`receipts MCP ready: db=${dbPath} wiki=${wikiDir || 'none'}`)
+console.error(`receipts MCP ready: db=${dbPath}${demoMode ? ' (demo data)' : ''} wiki=${wikiDir || 'none'}`)

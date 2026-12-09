@@ -27,14 +27,14 @@ export function importTelegram(dir: string, ctx: ImportContext): MessageRow[] {
   for (const file of files) {
     const full = join(dir, file)
     if (file.endsWith('.jsonl'))
-      rows.push(...importJsonl(readFileSync(full, 'utf8'), ctx))
+      rows.push(...importTelegramJsonl(readFileSync(full, 'utf8'), ctx))
     else if (file.endsWith('.json'))
-      rows.push(...importDesktopExport(readFileSync(full, 'utf8').replace(/^\uFEFF/, ''), ctx))
+      rows.push(...importTelegramDesktop(readFileSync(full, 'utf8').replace(/^\uFEFF/, ''), ctx))
   }
   return rows
 }
 
-function importJsonl(content: string, ctx: ImportContext): MessageRow[] {
+export function importTelegramJsonl(content: string, ctx: ImportContext): MessageRow[] {
   const rows: MessageRow[] = []
   for (const line of content.split(/\r?\n/)) {
     if (!line.trim())
@@ -82,7 +82,7 @@ export function flattenDesktopText(text: unknown): string {
   return ''
 }
 
-function importDesktopExport(content: string, ctx: ImportContext): MessageRow[] {
+export function importTelegramDesktop(content: string, ctx: ImportContext): MessageRow[] {
   let data: Record<string, unknown>
   try {
     data = JSON.parse(content)

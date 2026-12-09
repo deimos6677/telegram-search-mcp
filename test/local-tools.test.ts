@@ -63,7 +63,7 @@ test('MCP server exposes Obsidian wiki tools when configured', async () => {
     const tools = await client.listTools()
     assert.deepEqual(
       tools.tools.map(tool => tool.name).sort(),
-      ['db_stats', 'read_context', 'read_wiki', 'recent_messages', 'search_messages', 'search_wiki', 'verify_citations'],
+      ['db_stats', 'import_exports', 'read_context', 'read_wiki', 'recent_messages', 'search_messages', 'search_wiki', 'verify_citations'],
     )
 
     const listRes = await client.callTool({
