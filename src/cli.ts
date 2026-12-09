@@ -10,33 +10,45 @@ import { verifyCitations } from './verify.ts'
 import { searchMessages } from './search.ts'
 import { buildIndex, loadIndex, saveIndex } from './store.ts'
 
-const { positionals, values } = parseArgs({
-  allowPositionals: true,
-  options: {
-    input: { type: 'string' },
-    out: { type: 'string' },
-    db: { type: 'string' },
-    names: { type: 'string' },
-    config: { type: 'string' },
-    'x-dir': { type: 'string' },
-    'discord-dir': { type: 'string' },
-    'whatsapp-dir': { type: 'string' },
-    'stats-out': { type: 'string' },
-    source: { type: 'string', default: 'all' },
-    chat: { type: 'string' },
-    sender: { type: 'string' },
-    index: { type: 'string' },
-    days: { type: 'string' },
-    limit: { type: 'string', default: '20' },
-    entities: { type: 'string' },
-    'min-score': { type: 'string', default: '0.35' },
-    json: { type: 'boolean', default: false },
-    replace: { type: 'boolean', default: false },
-    watch: { type: 'boolean', default: false },
-  },
-})
+function parseCli() {
+  try {
+    return parseArgs({
+      allowPositionals: true,
+      options: {
+        help: { type: 'boolean', short: 'h', default: false },
+        input: { type: 'string' },
+        out: { type: 'string' },
+        db: { type: 'string' },
+        names: { type: 'string' },
+        config: { type: 'string' },
+        'x-dir': { type: 'string' },
+        'discord-dir': { type: 'string' },
+        'whatsapp-dir': { type: 'string' },
+        'stats-out': { type: 'string' },
+        source: { type: 'string', default: 'all' },
+        chat: { type: 'string' },
+        sender: { type: 'string' },
+        index: { type: 'string' },
+        days: { type: 'string' },
+        limit: { type: 'string', default: '20' },
+        entities: { type: 'string' },
+        'min-score': { type: 'string', default: '0.35' },
+        json: { type: 'boolean', default: false },
+        replace: { type: 'boolean', default: false },
+        watch: { type: 'boolean', default: false },
+      },
+    })
+  }
+  catch (error) {
+    // e.g. a typo'd flag: say what went wrong and how to get help instead of a stack trace
+    console.error(`${(error as Error).message}\nRun \`receipts --help\` for usage.`)
+    process.exit(1)
+  }
+}
 
-const command = positionals[0]
+const { positionals, values } = parseCli()
+
+const command = values.help ? undefined : positionals[0]
 const json = Boolean(values.json)
 
 function fail(message: string): never {
@@ -223,7 +235,7 @@ else {
 
   setup     check Node, build the demo index, print ready-to-paste MCP configs
   import    <file|folder|zip>... [--db <intel.db>] [--replace] [--watch]   auto-detects Telegram / Discord / WhatsApp / X exports
-  sync      re-check watched folders now (the MCP server does this automatically)
+  sync      re-check watched folders + Discord live channels now (the MCP server does this automatically)
 
   build-db  --db <intel.db> [--input <telegram-dir>] [--x-dir <dir>] [--discord-dir <dir>] [--whatsapp-dir <dir>] [--names <json>] [--config <json>]
   query-db  <query> --db <intel.db> [--source all|tg|x|discord|wa] [--chat <chat>] [--days 0] [--limit 25]

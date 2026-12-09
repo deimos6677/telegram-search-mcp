@@ -85,7 +85,7 @@ npm run import -- ~/Downloads     # 文件、文件夹、zip 都可以，格式�
 
 - **WhatsApp** 没有面向个人聊天的官方 API。我们有意不用非官方客户端，因为违反服务条款，还有封号风险。替代做法是在手机上导出时直接存到云盘文件夹（iCloud Drive、Google Drive 等），云盘同步到电脑上被监视的文件夹后会自动导入，手机上只需点两下。
 - **Telegram**：把你已有的 Telegram 同步工具的输出目录设为监视文件夹即可。
-- **Discord（实时同步，beta）**：在 MCP 配置的 env 里设置 `DISCORD_BOT_TOKEN` 和 `RECEIPTS_DISCORD_CHANNELS`，每次回答前通过 Discord 官方 API 增量拉取上次同步之后的新消息。bot 需要由服务器管理员邀请，并开启 Message Content intent 和读取消息历史权限。token 只从环境变量读取，不会落盘。也可以继续用 DiscordChatExporter 导出到监视文件夹。
+- **Discord（实时同步，已用真实 bot 在 Windows 11 上实测：回填、回复关系、中文、增量游标）**：在 MCP 配置的 env 里设置 `DISCORD_BOT_TOKEN` 和 `RECEIPTS_DISCORD_CHANNELS`，每次回答前通过 Discord 官方 API 增量拉取上次同步之后的新消息。bot 需要由服务器管理员邀请，并开启 Message Content intent 和读取消息历史权限。token 只从环境变量读取，不会落盘。也可以继续用 DiscordChatExporter 导出到监视文件夹。
 
 ## 核验规则
 

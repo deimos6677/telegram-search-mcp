@@ -189,7 +189,7 @@ export interface DiscordLiveReport {
   at: string
 }
 
-/** Discord live sync (beta), enabled by DISCORD_BOT_TOKEN + RECEIPTS_DISCORD_CHANNELS (comma-separated channel ids). */
+/** Discord live sync, enabled by DISCORD_BOT_TOKEN + RECEIPTS_DISCORD_CHANNELS (comma-separated channel ids). */
 export async function syncDiscordLive(dbPath: string, options: { fetchImpl?: FetchLike, configPath?: string } = {}): Promise<DiscordLiveReport | null> {
   const token = process.env.DISCORD_BOT_TOKEN?.trim()
   const channelIds = (process.env.RECEIPTS_DISCORD_CHANNELS ?? '').split(',').map(s => s.trim()).filter(Boolean)

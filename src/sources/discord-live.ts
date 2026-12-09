@@ -1,5 +1,5 @@
 /**
- * Discord live sync (beta): pulls new messages with a bot token through Discord's official REST API.
+ * Discord live sync: pulls new messages with a bot token through Discord's official REST API.
  *
  * - The bot must be invited to the server by an admin, with the "Message Content" privileged intent enabled
  *   and permission to read message history in the channels you list. (User tokens are not supported:

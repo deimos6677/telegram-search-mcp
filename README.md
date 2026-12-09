@@ -179,7 +179,7 @@ You can also run `node bin/receipts.mjs sync` from cron or Task Scheduler, or li
 | --- | --- |
 | Telegram | Re-export into a watched folder, or point `--watch` at the output folder of any Telegram sync tool you already run (JSON/JSONL). |
 | WhatsApp | WhatsApp has no API for personal chats. Export from the phone straight into a cloud-drive folder (iCloud Drive / Google Drive / OneDrive) that syncs to a watched folder on your computer: two taps, no cable. Receipts deliberately does **not** use unofficial WhatsApp clients, which break WhatsApp's Terms and put your account at risk. |
-| Discord | **Live sync (beta):** set `DISCORD_BOT_TOKEN` and `RECEIPTS_DISCORD_CHANNELS=<id>,<id>` in the MCP server's env. Receipts then pulls only messages newer than the last sync through Discord's official API, before answering. The bot must be invited by a server admin, with the *Message Content* intent and Read Message History. The token is read from the environment and never stored. Alternatively, re-run DiscordChatExporter into a watched folder. |
+| Discord | **Live sync** (tested with a real bot on Windows 11: backfill, replies, Chinese text, incremental cursor): set `DISCORD_BOT_TOKEN` and `RECEIPTS_DISCORD_CHANNELS=<id>,<id>` in the MCP server's env. Receipts then pulls only messages newer than the last sync through Discord's official API, before answering. The bot must be invited by a server admin, with the *Message Content* intent and Read Message History. The token is read from the environment and never stored. Alternatively, re-run DiscordChatExporter into a watched folder. |
 
 <details>
 <summary>Advanced: full rebuild, private config, JSONL</summary>
