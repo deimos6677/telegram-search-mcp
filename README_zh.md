@@ -1,14 +1,11 @@
 <div align="center">
 
-# telegram-search-mcp
+# Receipts
 
-**用 SQLite FTS5 检索已导出的 Telegram 聊天和 X 帖子，沿回复链查看上下文。通过只读 MCP 接口还可以搜索本地 Obsidian 笔记。**
+**让 AI 帮你翻群聊记录，引用的每句原话都经过机器核验。**
 
-[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22.13-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.6-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![SQLite FTS5](https://img.shields.io/badge/SQLite-FTS5%20%2B%20BM25-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/fts5.html)
-[![MCP](https://img.shields.io/badge/MCP-Stdio%20Server-black)](https://modelcontextprotocol.io/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+AI 在你自己导出的 Telegram、Discord、WhatsApp 和 X 数据里检索，读完整个讨论串。
+每次给你看一句引用之前，都要先经过一个确定性的核验器，确认这句话确实出现在它标注的那条消息里。
 
 [English](README.md) | **简体中文**
 
@@ -16,238 +13,85 @@
 
 ---
 
-## 项目简介
+## 为什么做这个
 
-高频交流的 Telegram 群聊里沉淀了大量一手排查记录、经验贴和讨论，但客户端自带搜索缺少相关性排序、跨语言同义词扩展和回复链还原；直接把原始记录丢给大模型，又容易出现幻觉、断章取义或编造出处。
+很多决定都是在群聊里做出来的："换成 Supabase""限流改成 120 了""视频交给 Mia"。过几个月就没人找得到了。
 
-CLI 将 Telegram JSONL 归档和可选的 X 导出记录写入 SQLite FTS5 索引。Obsidian 笔记直接从指定目录读取，不写入数据库。
+把聊天记录直接丢给 AI，答案读起来很流畅，但它可能引用已经作废的数字，把话安到别人头上，甚至编出一句原话，而且对错时语气一样笃定。
 
-每条检索命中都附带精确的 `chat_id`、`message_id`、发送者、时间戳和原消息链接，AI Agent（Codex、Claude Desktop、Cursor 等）可以在作答前拉取完整上下文并引用原文，拒绝拍脑袋编造。
+Receipts 的出发点是：**AI 帮你掌握信息，而不是替你做全部判断。** 由 AI 去翻记录，每句引用都附上出处，你点一下就能核对。
 
-> **数据边界：** 建库和检索在本机完成，不需要 Telegram 会话或模型密钥。MCP 客户端会收到它请求的原文；如果客户端使用云端模型，还需核对该客户端的数据处理设置。
+- **查，不靠记忆**：只检索你本地的导出数据，不凭模型的印象回答。
+- **读完整串**：`read_context` 会顺着回复链读下去，因为第一条命中往往只是提问，答案在后面的回复里。
+- **逐句核验**：`verify_citations` 把每句引用和库里存的原文逐字比对，全程不经过 AI。核验失败时会返回真实原文，以及这句话实际出自哪条消息，AI 在给你看答案之前就能自己改正。
 
----
+## 功能
 
-## 核心特点
-
-- **零外部数据库依赖** — 直接使用 Node.js 内置 `node:sqlite`，开箱即用 SQLite FTS5 全文索引与 BM25 排序。
-- **中英文分词与双语别名扩展** — 基于 `Intl.Segmenter` 处理中文长词，支持多级回退检索（`严格 AND` -> `两两组合` -> `宽松 OR`），并支持自定义中英同义词映射（如 `k8s` <-> `Kubernetes` <-> `容器编排`）。
-- **完整回复链上下文还原** — `read_context` 自动沿 `reply_to_id` 向上追溯被回复的祖先消息、向下收集直接回复，并附带前后时间窗消息，避免断章取义。
-- **多源统一检索** — 一个 MCP 服务同时覆盖 Telegram 导出群聊、可选的 X/Twitter 帖子与书签，以及可选的本地 Obsidian 笔记库（自动解析 frontmatter 标签、别名、`[[双链]]` 与反链）。
-- **免重启热更新** — 每次 MCP 工具调用按需打开数据库，后台定时跑完 `build-db` 后立即生效，无需重启 Codex / Claude 客户端。
-- **事务重建与防清库保护** — `build-db` 在单事务内原子替换数据；若导出目录不存在或消息数为 0，直接报错中止，绝不误清空现有数据库。
-- **隐私配置外置隔离** — 用 `--config` 或 `TG_INTEL_CONFIG` 指向仓库外的私有配置。真实导出和索引放在已忽略的 `data/`，不要替换仓库里已跟踪的示例文件。
-
----
-
-## 技术架构
-
-```mermaid
-flowchart LR
-    subgraph Sources["本地离线数据源"]
-        TG["Telegram 导出<br/>(*.jsonl)"]
-        X["X / Twitter 导出<br/>(可选 *.json)"]
-        OB["Obsidian 知识库<br/>(可选 *.md)"]
-        CFG["私有配置<br/>(TG_INTEL_CONFIG)"]
-    end
-
-    subgraph Engine["索引与检索引擎 (Node.js 22+ / TS)"]
-        BUILD["CLI: build-db<br/>单事务重建 + 防空库保护"]
-        DB[("SQLite intel.db<br/>messages + FTS5 + BM25")]
-        WIKI["Markdown 与双链<br/>图谱解析器"]
-    end
-
-    subgraph Interface["只读访问层"]
-        MCP["MCP 服务 (stdio)<br/>6 个只读工具"]
-        CLI["CLI 命令行<br/>query-db / context / db-stats"]
-    end
-
-    subgraph Clients["AI Agent 与用户"]
-        AGENT["Codex / Claude Desktop /<br/>Cursor / 自定义 MCP 客户端"]
-    end
-
-    TG --> BUILD
-    X --> BUILD
-    CFG --> BUILD
-    BUILD --> DB
-    CFG -.->|运行时词表扩展| MCP
-    DB --> MCP
-    DB --> CLI
-    OB --> WIKI --> MCP
-    MCP <-->|JSON-RPC over stdio| AGENT
-```
-
----
-
-## 快速开始
-
-### 环境要求
-
-- **Node.js `>= 22.13`**（需包含内置 `node:sqlite` 模块）
-
-### 1. 安装与运行测试
-
-```bash
-git clone https://github.com/deimos6677/telegram-search-mcp.git
-cd telegram-search-mcp
-npm install
-npm test
-```
-
-### 2. 用内置脱敏示例体验全流程
-
-仓库 `examples/` 自带脱敏测试数据，30 秒即可跑通建库与检索：
-
-```bash
-npx tsx src/cli.ts build-db \
-  --db data/demo.db \
-  --input examples \
-  --config examples/config.example.json
-
-npx tsx src/cli.ts query-db "PostgreSQL" --db data/demo.db --days 0
-npx tsx src/cli.ts context 10001 102 --db data/demo.db
-npx tsx src/cli.ts db-stats --db data/demo.db
-```
-
-### 3. 输入 JSONL 格式说明
-
-导出目录中包含一个或多个 `*.jsonl` 文件，每行一条 JSON 消息：
-
-```json
-{"id":"101","chatId":"10001","senderId":"u1","senderName":"Alice","timestamp":1790000000,"text":"Docker 部署 PostgreSQL 时遇到 volume 权限报错","replyToId":null,"links":[{"url":"https://example.com/guide"}]}
-```
-
-- **必填字段：** `id`、`chatId`、`senderId`、`senderName`、`timestamp`（Unix 秒级时间戳）、`text`
-- **可选字段：** `replyToId`、`links`、`deletedAt`（带该字段的已删除消息会被自动跳过）
-
----
-
-## MCP 接入指南
-
-### 命令行独立启动
-
-```bash
-TG_INTEL_DB=/path/to/intel.db \
-TG_INTEL_CONFIG=/path/to/private-config.json \
-TG_INTEL_WIKI_DIR=/path/to/obsidian-vault \
-npm run mcp
-```
-
-### 在 Codex / Claude Desktop / Cursor 中配置
-
-```json
-{
-  "mcpServers": {
-    "telegram-search-mcp": {
-      "command": "node",
-      "args": [
-        "/absolute/path/to/telegram-search-mcp/node_modules/tsx/dist/cli.mjs",
-        "/absolute/path/to/telegram-search-mcp/src/mcp-server.ts"
-      ],
-      "env": {
-        "TG_INTEL_DB": "/absolute/path/to/intel.db",
-        "TG_INTEL_CONFIG": "/absolute/path/to/private-config.json",
-        "TG_INTEL_WIKI_DIR": "/absolute/path/to/obsidian-vault"
-      }
-    }
-  }
-}
-```
-
-> `TG_INTEL_CONFIG` 和 `TG_INTEL_WIKI_DIR` 均为可选。只有当 `TG_INTEL_WIKI_DIR` 指向有效目录时，才会自动注册 Obsidian 知识库工具（`search_wiki`、`read_wiki`）。
-
-### 提供的 6 个只读 MCP 工具
-
-| 工具名 | 功能说明 |
+| MCP 工具 | 作用 |
 | --- | --- |
-| `search_messages` | SQLite FTS5 + BM25 全文检索与双语别名扩展；支持按 `source`（`all`/`tg`/`x`）、`chat`、`sender`、`days`（`0` 为全量历史）与 `limit` 筛选。 |
-| `read_context` | 还原指定命中消息的完整讨论上下文：回复祖先链 + 直接回复 + 前后时间窗消息（`before` / `after`）。 |
-| `recent_messages` | 按时间倒序列出近期有效讨论（自动过滤无意义灌水）。 |
-| `db_stats` | 查看资料库统计：Telegram 与 X 消息总数、时间覆盖区间、各群最新同步时间。 |
-| `search_wiki` | 搜索或列出本地 Obsidian 笔记库的标题、别名、标签与出链 *(需配置 `TG_INTEL_WIKI_DIR`)*。 |
-| `read_wiki` | 读取单篇 Obsidian 笔记正文，并自动附上正向 `[[双链]]` 与反向链接 *(需配置 `TG_INTEL_WIKI_DIR`)*。 |
+| `search_messages` | 一个查询同时检索所有平台。BM25 全文检索加中英别名扩展（k8s ↔ Kubernetes、数据库 ↔ database），中文、英文、带重音的拉丁字母、俄文等都能检索。 |
+| `read_context` | 返回回复链（最多向上 6 层）、直接回复，以及同一会话里前后的消息。 |
+| `recent_messages` | 列出最近有实质内容的消息，时间窗口以导出数据里最新一条消息为基准。 |
+| `db_stats` | 显示库里有什么：各平台条数、时间范围、最活跃的会话，以及显示用的时区。 |
+| **`verify_citations`** | 确定性地核验引用。每句引用的结果是 `verified`、`not_in_message`、`message_not_found`、`wrong_sender`、`too_short` 之一，失败时附带真实原文和 `found_in`。 |
+| `search_wiki` / `read_wiki` | 可选，用于检索 Obsidian 笔记，设置 `TG_INTEL_WIKI_DIR` 后启用。 |
 
-推荐的 Agent 检索与原文引用纪律见 [SKILL.md](SKILL.md)。
+服务端还提供 `grounded-answer` **MCP prompt**，流程是检索 → 读上下文 → 起草 → 核验 → 回答。Codex 等不支持 MCP prompt 的客户端，可以读 [AGENTS.md](AGENTS.md) 里同样的流程。所有工具都标注了 `readOnlyHint`。
 
----
+| 平台 | 输入 | 状态 |
+| --- | --- | --- |
+| Telegram | Telegram Desktop 的"Export chat history"，导出为 JSON（`result.json`），或 JSONL | ✅ 稳定 |
+| X | `posts-<handle>.json`、`following.json`、`bookmarks.json` | ✅ 稳定 |
+| Discord | [DiscordChatExporter](https://github.com/Tyrrrz/DiscordChatExporter) 导出的 JSON，每个频道一个文件 | ✅ 新增 |
+| WhatsApp | "导出聊天"选"不含媒体"得到的 `.txt`（Android 和 iOS，英文界面） | 🧪 预览 |
 
-## 自定义私有配置（`TG_INTEL_CONFIG`）
+## 两分钟试用（合成演示数据）
 
-为了不把真实群 ID 和个人领域词表提交到 Git，可将配置 JSON 放在仓库之外（参考 [examples/config.example.json](examples/config.example.json)）：
-
-以下群号均为虚构，示例不绑定任何公开群用户名。若已指定的配置文件不存在，建库会中止，不会在缺少排除名单的情况下继续。
-
-```json
-{
-  "chats": {
-    "10001": { "name": "技术交流群" }
-  },
-  "excludedChats": ["99999"],
-  "aliasGroups": [
-    ["k8s", "kubernetes", "容器编排"],
-    ["pg", "postgres", "postgresql"]
-  ],
-  "compoundFixes": [
-    ["云\\s+原\\s+生", "云原生"]
-  ]
-}
+```bash
+git clone https://github.com/deimos6677/telegram-search-mcp.git receipts
+cd receipts && npm ci
+npm test          # 21 个测试
+npm run demo      # 用 examples/demo 生成 data/demo.db（4 个平台，共 221 条虚构消息）
+npx tsx scripts/mcp-call.ts search_messages '{"query":"rate limit"}'
 ```
 
-- 构建数据库时通过 `--config <path>` 指定，或在运行 CLI / MCP 服务时通过环境变量 `TG_INTEL_CONFIG` 注入。
-- `chats`：将数字群 ID 映射为可读群名，并可配置公开群 `username` 以生成 `t.me/<username>/<msg_id>` 跳转链接。
-- `excludedChats`：建库时自动忽略指定群聊。
-- `aliasGroups` / `compoundFixes`：在内置通用词表基础上叠加你的专属同义词与分词修正规则。
+演示数据讲的是虚构学生团队 **Lumen** 的故事，场景分布在 Discord、中英双语的 Telegram 群、WhatsApp 和 X 上。数据里埋了几类陷阱：后来被改掉的数字、改派给别人的任务、看着像决定其实只是个人意见的发言，以及许诺了却没有下文的事。
 
----
+在 Codex、Claude Desktop 等客户端里的接入配置见英文 README 的 *Connect an AI client* 一节。
 
-## CLI 命令速查
+## 用自己的数据
 
-| 命令 | 用法 |
-| --- | --- |
-| `build-db` | `npx tsx src/cli.ts build-db --db <intel.db> --input <jsonl-dir> [--names <sender-names.json>] [--config <config.json>] [--x-dir <x-dir>] [--stats-out <stats.json>]` |
-| `query-db` | `npx tsx src/cli.ts query-db "<关键词>" --db <intel.db> [--source all\|tg\|x] [--chat <群名>] [--sender <昵称>] [--days 0] [--limit 25]` |
-| `context` | `npx tsx src/cli.ts context <chat_id> <message_id> --db <intel.db>` |
-| `db-stats` | `npx tsx src/cli.ts db-stats --db <intel.db>` |
-| `index` / `search` / `read` / `stats` | 兼容保留的 v0.1 JSON 话题聚类索引流水线（运行 `npx tsx src/cli.ts` 查看参数）。 |
+Receipts 不登录任何平台，只读取你已经导出的文件。
 
----
-
-## 隐私与安全设计
-
-- **完全本地运行** — 无遥测上报、无联网请求、无需填写第三方密钥。
-- **多重 Git 防误提交规则** — `.gitignore` 默认忽略 `data/`、`out/`、`*.db`、`*.sqlite*`、`*.jsonl`（示例除外）、`.env*`、`chats.json`、`sender-names.json` 与 `intel-config.json`。
-- **数据与代码物理隔离** — 请始终将真实导出记录、SQLite 数据库和私人配置文件保存在仓库目录之外。
-
----
-
-## 目录结构
-
-```text
-├── src/
-│   ├── db.ts          # SQLite FTS5 建库、事务防清库、BM25 检索与 Obsidian 双链读取
-│   ├── mcp-server.ts  # 只读 MCP stdio 服务端（4 个核心工具 + 2 个可选知识库工具）
-│   ├── cli.ts         # 建库、检索、上下文查看与统计命令行入口
-│   ├── thread.ts      # 话题切分、灌水过滤与去重（v0.1 线程索引）
-│   ├── score.ts       # 话题质量评分
-│   ├── ingest.ts      # JSONL 导出解析
-│   ├── search.ts      # 内存线程检索
-│   ├── store.ts       # JSON 索引读写
-│   └── types.ts       # 公共 TypeScript 类型定义
-├── examples/          # 脱敏 JSONL 与 config.example.json 模板
-├── test/              # Node 内置测试套件（MCP、FTS5、防清库、外置配置、线程切分）
-├── SKILL.md           # Agent 检索与原文引用工作流规范
-├── README.md          # 英文项目说明
-└── README_zh.md       # 简体中文项目说明
+```bash
+npx tsx src/cli.ts build-db --db data/intel.db \
+  --input ./exports/telegram --discord-dir ./exports/discord \
+  --whatsapp-dir ./exports/whatsapp --x-dir ./exports/x
 ```
 
----
+- Discord 请使用服务器管理员邀请的 **bot token**，并开启 Message Content intent。用个人账号的 token 导出违反 Discord 服务条款。
+- `TG_INTEL_TZ` 设置显示时区（IANA 名称，默认 UTC），每个时间后面都会标注时区。
+- `TG_INTEL_CONFIG` 是放在仓库外的私有配置，内容包括群名映射、排除列表和自定义别名。别名在查询时才生效，所以 MCP 服务端的 `env` 里也要设置这个变量。
 
-## 当前限制
+## 核验规则
 
-- 当前为关键词与双语别名全文检索（FTS5 + BM25），不包含向量语义检索。
-- 每次 `build-db` 为单事务全量重建，而非逐条增量写入。
-- 查询基于本地导出快照，并非实时 Telegram 消息流。
+- 比较前先统一格式：NFKC、去掉不可见字符、统一引号和破折号、合并空白、忽略英文大小写。中日韩文字不做任何改写，也不接受近义词。
+- 引用里的 `…` 或 `...` 会把它拆成几段，每一段都必须**按顺序**出现在原文里。
+- 引用太短视为无效：英文少于 8 个字母或数字，中日韩文字少于 3 个字。
+- 核验器只证明"这句话确实是这个人在这条消息里说的"，不证明 AI 的解读正确。
 
-## 开源协议
+## 隐私
 
-MIT License — 详见 [LICENSE](LICENSE)。
+- 全部在本地运行。建库、检索、核验都不需要账号、token 或网络。
+- MCP 服务端只读，不写库、不发消息，也不连接任何聊天平台。
+- 真实数据放在 `data/` 目录，该目录已被 Git 忽略。演示数据全部是合成的。
+
+## 开发历程与 AI 协助
+
+项目原名 `telegram-search-mcp`，v0.2 于 2026-11-25 首次公开发布。标签 [`pre-sprint-2026-12-08`](https://github.com/deimos6677/telegram-search-mcp/tree/pre-sprint-2026-12-08) 标记的是参赛冲刺前的状态，之后的 Discord、WhatsApp、Telegram Desktop 导入，`verify_citations`，多语言分词，演示数据集和评测都是冲刺期间完成的。
+
+使用过的 AI 工具：DeepSeek V4.1 Flash（早期规划），OpenAI GPT-6.2 Sol / Astra 与 Google Gemini 4 Neon（v0.2 迭代），冲刺期间由 Claude（Claude Code）结对编程，它参与编写的提交都带有共同作者署名。
+
+## 许可证
+
+MIT

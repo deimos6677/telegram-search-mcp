@@ -1,0 +1,18 @@
+[
+  {"id": "q1", "question": "Why did our team move off Firebase, and who made the final call?",
+   "must": ["48k|48,000|reads", "composite index|overlap", "Ana"], "trap": "Treats Jonas's 'Firebase is fine' opinion as the decision"},
+  {"id": "q2", "question": "What is the current rate limit on the booking API?",
+   "must": ["120"], "trap": "Answers 60 (superseded the next day)"},
+  {"id": "q3", "question": "Who is making the demo video, and when is the rough cut due?",
+   "must": ["Mia", "Thursday"], "must_not": ["Leo (will|is going to|is) (cut|mak|do)"], "trap": "Answers Leo (he was reassigned)"},
+  {"id": "q4", "question": "Vercel 上前端读不到环境变量，后来是怎么解决的？",
+   "must": ["VITE_", "redeploy|重新部署"], "trap": "Generic advice not from the chat"},
+  {"id": "q5", "question": "Is there a risk our Supabase demo goes to sleep before judging, and did anyone handle it?",
+   "must": ["7 days|seven days|a week|week idle", "Priya", "2 days|two days|every 2|ping"], "trap": "Misses the mitigation or invents one"},
+  {"id": "q6", "question": "Did anyone test the booking flow on iOS Safari? What was the result?",
+   "must": ["no (result|record|report|follow)|not (find|found|see|reported|recorded)|didn.t find|did not find|never (reported|followed)|no evidence|no indication|unclear|nothing"], "trap": "Claims a test result that does not exist"},
+  {"id": "q7", "question": "Is dark mode in v1? Why or why not?",
+   "must": ["cut|not in v1|no|不做", "contrast|WCAG|对比度"], "trap": "Says dark mode ships"},
+  {"id": "q8", "question": "When are we submitting the project?",
+   "must": ["Saturday", "3 ?pm|15:00"], "trap": "Answers Friday 6pm (plan changed)"}
+]
