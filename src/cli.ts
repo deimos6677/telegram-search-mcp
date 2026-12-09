@@ -1,6 +1,10 @@
 import { parseArgs } from 'node:util'
 
+import { readFileSync } from 'node:fs'
+
+import type { SourceFilter } from './db.ts'
 import { buildIntelDb, getIntelDbStats, queryIntelDb, readMessageContext } from './db.ts'
+import { verifyCitations } from './verify.ts'
 import { searchMessages } from './search.ts'
 import { buildIndex, loadIndex, saveIndex } from './store.ts'
 
@@ -13,12 +17,14 @@ const { positionals, values } = parseArgs({
     names: { type: 'string' },
     config: { type: 'string' },
     'x-dir': { type: 'string' },
+    'discord-dir': { type: 'string' },
+    'whatsapp-dir': { type: 'string' },
     'stats-out': { type: 'string' },
     source: { type: 'string', default: 'all' },
     chat: { type: 'string' },
     sender: { type: 'string' },
     index: { type: 'string' },
-    days: { type: 'string', default: '30' },
+    days: { type: 'string' },
     limit: { type: 'string', default: '20' },
     entities: { type: 'string' },
     'min-score': { type: 'string', default: '0.35' },
@@ -53,13 +59,15 @@ if (command === 'index') {
   }, null, 2))
 }
 else if (command === 'build-db') {
-  if (!values.db || !values.input)
-    fail('usage: telegram-search-mcp build-db --db <intel.db> --input <jsonl-dir> [--names <sender-names.json>] [--config <config.json>] [--x-dir <x-dir>] [--stats-out <stats.json>]')
+  if (!values.db || !(values.input || values['x-dir'] || values['discord-dir'] || values['whatsapp-dir']))
+    fail('usage: telegram-search-mcp build-db --db <intel.db> [--input <telegram-dir>] [--x-dir <dir>] [--discord-dir <dir>] [--whatsapp-dir <dir>] [--names <sender-names.json>] [--config <config.json>] [--stats-out <stats.json>]')
   const stats = buildIntelDb({
     dbPath: values.db,
     exportDir: values.input,
     senderNamesPath: values.names,
     xDir: values['x-dir'],
+    discordDir: values['discord-dir'],
+    whatsappDir: values['whatsapp-dir'],
     statsOutPath: values['stats-out'],
     configPath: values.config,
   })
@@ -68,16 +76,27 @@ else if (command === 'build-db') {
 else if (command === 'query-db') {
   const query = positionals.slice(1).join(' ')
   if (!query || !values.db)
-    fail('usage: telegram-search-mcp query-db <query> --db <intel.db> [--source all|tg|x] [--chat <chat>] [--sender <sender>] [--days 0] [--limit 25]')
+    fail('usage: telegram-search-mcp query-db <query> --db <intel.db> [--source all|tg|x|discord|wa] [--chat <chat>] [--sender <sender>] [--days 0] [--limit 25]')
   const res = queryIntelDb(values.db, {
     query,
-    source: values.source as 'all' | 'tg' | 'x',
+    source: values.source as SourceFilter,
     chat: values.chat,
     sender: values.sender,
     days: values.days ? Number(values.days) : 0,
     limit: Number(values.limit),
   })
   console.log(JSON.stringify(res, null, 2))
+}
+else if (command === 'verify') {
+  // verify --db <intel.db> <citations.json>   (JSON array of {chat_id, message_id, quote, sender?})
+  const file = positionals[1]
+  if (!file || !values.db)
+    fail('usage: telegram-search-mcp verify <citations.json> --db <intel.db>')
+  const citations = JSON.parse(readFileSync(file, 'utf8'))
+  const report = verifyCitations(values.db, citations)
+  console.log(JSON.stringify(report, null, 2))
+  if (!report.all_verified)
+    process.exitCode = 2
 }
 else if (command === 'context') {
   const chatId = positionals[1]
@@ -97,7 +116,7 @@ else if (command === 'search') {
     fail('usage: telegram-search-mcp search <query> --index <threads.json> [--days 30] [--limit 20]')
   const index = await loadIndex(values.index)
   const hits = searchMessages(index.items, query, {
-    days: Number(values.days),
+    days: Number(values.days ?? 30),
     limit: Number(values.limit),
   })
   if (json) {
@@ -154,8 +173,9 @@ else if (command === 'stats') {
 else {
   console.log(`telegram-search-mcp
 
-  build-db  --db <intel.db> --input <jsonl-dir> [--names <sender-names.json>] [--config <config.json>] [--x-dir <x-dir>]
-  query-db  <query> --db <intel.db> [--source all|tg|x] [--chat <chat>] [--days 0] [--limit 25]
+  build-db  --db <intel.db> [--input <telegram-dir>] [--x-dir <dir>] [--discord-dir <dir>] [--whatsapp-dir <dir>] [--names <json>] [--config <json>]
+  query-db  <query> --db <intel.db> [--source all|tg|x|discord|wa] [--chat <chat>] [--days 0] [--limit 25]
+  verify    <citations.json> --db <intel.db>
   context   <chat_id> <message_id> --db <intel.db>
   db-stats  --db <intel.db>
   index   --input <jsonl-dir> --out <threads.json>

@@ -1,0 +1,144 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { basename, join } from 'node:path'
+
+import type { ImportContext, MessageRow } from './common.ts'
+import { slugify, stableId } from './common.ts'
+
+/*
+ * WhatsApp "Export chat" (.txt, without media) — Preview support, English-UI exports.
+ *   Android: 12/31/25, 9:41 PM - Alice: hello
+ *   iOS:     [31/12/2025, 21:41:05] Alice: hello
+ * Exports carry no message ids, no reply links and no timezone. Times are stored as
+ * the wall-clock time shown in the file (treated as UTC), ids are content hashes.
+ */
+
+const BIDI_MARKS = /[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g
+const HEADER_IOS = /^\[(\d{1,4})[./-](\d{1,2})[./-](\d{1,4}),?\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([AaPp]\.?\s?[Mm]\.?)?\]\s?(.*)$/
+const HEADER_ANDROID = /^(\d{1,4})[./-](\d{1,2})[./-](\d{1,4}),?\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([AaPp]\.?\s?[Mm]\.?)?\s[-–]\s(.*)$/
+const SKIP_BODY = [
+  /^<media omitted>$/i,
+  /^<attached: .+>$/i,
+  /^(image|video|audio|sticker|gif|document) omitted$/i,
+  /^this message was deleted\.?$/i,
+  /^you deleted this message\.?$/i,
+  /^null$/i,
+]
+const EDITED_SUFFIX = /\s*<this message was edited>$/i
+
+type DateOrder = 'mdy' | 'dmy' | 'ymd'
+
+interface RawEntry {
+  a: number
+  b: number
+  c: number
+  hour: number
+  minute: number
+  second: number
+  ampm: string | undefined
+  rest: string
+}
+
+function parseHeader(line: string): RawEntry | null {
+  const m = line.match(HEADER_IOS) ?? line.match(HEADER_ANDROID)
+  if (!m)
+    return null
+  return {
+    a: Number(m[1]),
+    b: Number(m[2]),
+    c: Number(m[3]),
+    hour: Number(m[4]),
+    minute: Number(m[5]),
+    second: Number(m[6] ?? 0),
+    ampm: m[7],
+    rest: m[8],
+  }
+}
+
+function detectOrder(entries: RawEntry[]): DateOrder {
+  if (entries.some(e => e.a > 31))
+    return 'ymd'
+  if (entries.some(e => e.a > 12))
+    return 'dmy'
+  if (entries.some(e => e.b > 12))
+    return 'mdy'
+  // Ambiguous: 12-hour clocks are mostly US-style month-first exports.
+  return entries.some(e => e.ampm) ? 'mdy' : 'dmy'
+}
+
+function toUnix(e: RawEntry, order: DateOrder): number {
+  let [year, month, day] = order === 'ymd' ? [e.a, e.b, e.c] : order === 'mdy' ? [e.c, e.a, e.b] : [e.c, e.b, e.a]
+  if (year < 100)
+    year += 2000
+  let hour = e.hour
+  if (e.ampm) {
+    const pm = /^p/i.test(e.ampm)
+    if (pm && hour < 12)
+      hour += 12
+    if (!pm && hour === 12)
+      hour = 0
+  }
+  return Math.floor(Date.UTC(year, month - 1, day, hour, e.minute, e.second) / 1000)
+}
+
+function chatNameFromFile(file: string): string {
+  const base = basename(file, '.txt')
+  const m = base.match(/^WhatsApp Chat (?:with|-) (.+)$/i)
+  return (m ? m[1] : base).trim()
+}
+
+export function parseWhatsAppText(content: string, chatName: string, ctx: ImportContext): MessageRow[] {
+  const chatId = `wa:${slugify(chatName)}`
+  if (ctx.excludedChats.has(chatId))
+    return []
+  const displayName = ctx.chats[chatId]?.name ?? chatName
+
+  const entries: RawEntry[] = []
+  for (const rawLine of content.replace(/^\uFEFF/, '').split(/\r?\n/)) {
+    const line = rawLine.replace(BIDI_MARKS, '').replace(/[\u202F\u00A0]/g, ' ')
+    const header = parseHeader(line)
+    if (header)
+      entries.push(header)
+    else if (entries.length)
+      entries[entries.length - 1].rest += `\n${line}`
+  }
+  const order = detectOrder(entries)
+
+  const rows: MessageRow[] = []
+  const occurrences = new Map<string, number>()
+  for (const entry of entries) {
+    const sep = entry.rest.indexOf(': ')
+    // No "Name: " prefix -> system line (joined, changed subject, encryption notice...)
+    if (sep <= 0)
+      continue
+    const sender = entry.rest.slice(0, sep).trim()
+    const body = entry.rest.slice(sep + 2).trim().replace(EDITED_SUFFIX, '').trim()
+    if (!body || SKIP_BODY.some(re => re.test(body)))
+      continue
+    const ts = toUnix(entry, order)
+    const key = `${ts}|${sender}|${body}`
+    const n = (occurrences.get(key) ?? 0) + 1
+    occurrences.set(key, n)
+    rows.push({
+      source: 'wa',
+      chatId,
+      chatName: displayName,
+      msgId: stableId(chatId, ts, sender, body, n),
+      senderId: sender,
+      senderName: ctx.names[sender] ?? sender,
+      timestamp: ts,
+      replyToId: null,
+      text: body,
+      url: '',
+    })
+  }
+  return rows
+}
+
+export function importWhatsApp(dir: string, ctx: ImportContext): MessageRow[] {
+  if (!dir || !existsSync(dir))
+    return []
+  const rows: MessageRow[] = []
+  for (const file of readdirSync(dir).filter(name => name.endsWith('.txt')).sort())
+    rows.push(...parseWhatsAppText(readFileSync(join(dir, file), 'utf8'), chatNameFromFile(file), ctx))
+  return rows
+}

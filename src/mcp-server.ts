@@ -12,38 +12,45 @@ import {
   readWikiNote,
   searchWiki,
 } from './db.ts'
+import { verifyCitations } from './verify.ts'
 
 const dbPath = process.env.TG_INTEL_DB ?? 'data/intel.db'
 const wikiDir = process.env.TG_INTEL_WIKI_DIR ?? ''
 
 if (!existsSync(dbPath)) {
   console.error(`failed to find SQLite db at ${dbPath}`)
-  console.error('set TG_INTEL_DB or run: telegram-search-mcp build-db --db <intel.db> --input <jsonl-dir>')
+  console.error('set TG_INTEL_DB or run: npm run build-db -- --db <intel.db> --input <telegram-dir> [--x-dir|--discord-dir|--whatsapp-dir <dir>]')
   process.exit(1)
 }
 
-const server = new McpServer({ name: 'telegram-search-mcp', version: '0.2.0' })
+const server = new McpServer({ name: 'receipts', version: '0.3.0' })
+
+const SOURCE = z.enum(['all', 'tg', 'x', 'discord', 'wa'])
+  .optional()
+  .describe('Platform filter: all (default), tg = Telegram, x = X/Twitter, discord, wa = WhatsApp')
+
+const json = (value: unknown) => ({ content: [{ type: 'text' as const, text: JSON.stringify(value, null, 2) }] })
 
 server.tool(
   'search_messages',
-  'Full-text + BM25 + bilingual alias search across local exported Telegram groups and optional X (Twitter) posts/bookmarks. Searches full history by default.',
+  'Search the user\'s own exported chats (Telegram, Discord, WhatsApp) and saved X posts, all in one local index. '
+  + 'Full-text BM25 with alias expansion (k8s <-> Kubernetes, 数据库 <-> database); works for English, Chinese and other languages. '
+  + 'Returns hits with chat_id + message_id: pass them to read_context before relying on a hit, and to verify_citations before quoting it.',
   {
-    query: z.string().min(1).describe('Keywords or phrase (Chinese/English aliases auto-expanded, e.g. k8s<->Kubernetes, 数据库<->database)'),
-    source: z.enum(['all', 'tg', 'x']).optional().describe('Filter by source: all (default), tg, or x'),
-    chat: z.string().optional().describe('Filter by chat_id or chat name substring (e.g. Dev Group, @handle)'),
-    sender: z.string().optional().describe('Filter by sender nickname or X handle substring'),
-    days: z.number().int().min(0).max(3650).optional().describe('Lookback window in days; 0 or omit for full history'),
+    query: z.string().min(1).describe('Keywords or phrase, any language'),
+    source: SOURCE,
+    chat: z.string().optional().describe('Filter by chat_id or chat/channel name substring (e.g. "#deploys", "@handle")'),
+    sender: z.string().optional().describe('Filter by sender name or handle substring'),
+    days: z.number().int().min(0).max(3650).optional().describe('Only the last N days before the newest indexed message; 0 or omit for full history'),
     limit: z.number().int().min(1).max(100).optional().describe('Maximum hits (default 25)'),
   },
-  async ({ query, source, chat, sender, days, limit }) => {
-    const result = queryIntelDb(dbPath, { query, source, chat, sender, days, limit })
-    return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] }
-  },
+  async ({ query, source, chat, sender, days, limit }) => json(queryIntelDb(dbPath, { query, source, chat, sender, days, limit })),
 )
 
 server.tool(
   'read_context',
-  'Read full conversation context around a message (reply ancestor chain + direct replies + surrounding chronological messages). Always call before citing complex discussions.',
+  'Open the conversation around one message: its reply chain (up to 6 parents), direct replies, and nearby messages in the same chat. '
+  + 'Use it before summarizing a discussion: a single hit is often a question, and the answer is in the replies.',
   {
     chat_id: z.string().min(1).describe('chat_id from search_messages or recent_messages'),
     message_id: z.string().min(1).describe('message_id from search_messages or recent_messages'),
@@ -58,32 +65,73 @@ server.tool(
         isError: true,
       }
     }
-    return { content: [{ type: 'text', text: JSON.stringify(ctx, null, 2) }] }
+    return json(ctx)
   },
 )
 
 server.tool(
   'recent_messages',
-  'List recent substantive messages across Telegram groups and/or X posts.',
+  'List the latest substantive messages (newest first), across all platforms or one. '
+  + 'The window is relative to the newest message in the index, because exports are snapshots.',
   {
-    source: z.enum(['all', 'tg', 'x']).optional().describe('Filter source: all (default), tg, or x'),
+    source: SOURCE,
     chat: z.string().optional().describe('Optional chat_id or chat name substring'),
-    days: z.number().int().min(1).max(365).optional().describe('Lookback days (default 3)'),
+    days: z.number().int().min(1).max(365).optional().describe('Window in days before the newest indexed message (default 3)'),
     limit: z.number().int().min(1).max(100).optional().describe('Maximum messages (default 30)'),
   },
-  async ({ source, chat, days, limit }) => {
-    const items = listRecentMessages(dbPath, { source, chat, days, limit })
-    return { content: [{ type: 'text', text: JSON.stringify(items, null, 2) }] }
-  },
+  async ({ source, chat, days, limit }) => json(listRecentMessages(dbPath, { source, chat, days, limit })),
 )
 
 server.tool(
   'db_stats',
-  'Database statistics: Telegram & X message counts, date coverage, and per-channel latest sync time.',
+  'What is indexed: message counts per platform, date coverage, busiest chats, and the timezone used for all dates. Call first when unsure what data exists.',
   {},
-  async () => {
-    return { content: [{ type: 'text', text: JSON.stringify(getIntelDbStats(dbPath), null, 2) }] }
+  async () => json(getIntelDbStats(dbPath)),
+)
+
+server.tool(
+  'verify_citations',
+  'Check, before answering, that every direct quote you plan to show really appears in the message you attribute it to. '
+  + 'Deterministic, no AI involved: compares your quote with the stored message text (ignoring case, spacing and quote-mark style; "..." may join two fragments in order). '
+  + 'Status per quote: verified | not_in_message | message_not_found | wrong_sender | too_short. '
+  + 'For failures it returns the real message text (and found_in when the quote exists in another message) so you can fix the citation. '
+  + 'Only present quotes that come back verified. Quote the original language; put any translation in `translation`.',
+  {
+    citations: z.array(z.object({
+      chat_id: z.string().min(1),
+      message_id: z.string().min(1),
+      quote: z.string().min(1).describe('Exact words from the message, original language'),
+      sender: z.string().optional().describe('Who you say wrote it (checked against the real sender)'),
+      translation: z.string().optional().describe('Optional translation you will show; not verified'),
+    })).min(1).max(50),
   },
+  async ({ citations }) => json(verifyCitations(dbPath, citations)),
+)
+
+server.prompt(
+  'grounded-answer',
+  'Answer a question from your chats with receipts: search, read the thread, draft, verify every quote, then answer.',
+  { question: z.string().describe('What you want to know from your chats') },
+  ({ question }) => ({
+    messages: [{
+      role: 'user',
+      content: {
+        type: 'text',
+        text: [
+          `Question: ${question}`,
+          '',
+          'Answer only from my indexed chats, using the receipts tools:',
+          '1. db_stats if you are unsure what is indexed; then search_messages (try 2-3 phrasings, incl. other languages).',
+          '2. read_context on the most relevant hits; the answer is often in the replies, not the first hit.',
+          '3. Draft the answer. Every claim that comes from a chat gets a short direct quote in the original language.',
+          '4. Call verify_citations with all quotes (chat_id, message_id, quote, sender). Fix or drop anything not "verified" and re-run until all_verified is true.',
+          '5. Reply with: the answer (cite like [1], [2]), then a "Receipts" list: [n] sender, date, "quote", link (if any).',
+          'If the chats do not contain the answer, say so. Do not fill gaps from general knowledge without labeling it as such.',
+          '"Verified" means the quote is really in that message; your reading of it is still yours, so keep conclusions modest.',
+        ].join('\n'),
+      },
+    }],
+  }),
 )
 
 if (wikiDir && existsSync(wikiDir)) {
@@ -118,4 +166,4 @@ if (wikiDir && existsSync(wikiDir)) {
 }
 
 await server.connect(new StdioServerTransport())
-console.error(`telegram-search-mcp ready: db=${dbPath} wiki=${wikiDir || 'none'}`)
+console.error(`receipts MCP ready: db=${dbPath} wiki=${wikiDir || 'none'}`)

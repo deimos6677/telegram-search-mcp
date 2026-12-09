@@ -35,7 +35,7 @@ test('MCP server exposes search and read tools', async () => {
     const tools = await client.listTools()
     assert.deepEqual(
       tools.tools.map(tool => tool.name).sort(),
-      ['db_stats', 'read_context', 'recent_messages', 'search_messages'],
+      ['db_stats', 'read_context', 'recent_messages', 'search_messages', 'verify_citations'],
     )
 
     const search = await client.callTool({
@@ -52,6 +52,23 @@ test('MCP server exposes search and read tools', async () => {
     const ctx = JSON.parse((read.content as Array<{ text: string }>)[0].text)
     assert.equal(ctx.messages.length, 3)
     assert.equal(ctx.target_message_id, '1')
+
+    const verify = await client.callTool({
+      name: 'verify_citations',
+      arguments: { citations: [
+        { chat_id: 'g1', message_id: '1', quote: 'PostgreSQL 启动失败', sender: 'Alice' },
+        { chat_id: 'g1', message_id: '2', quote: 'PostgreSQL 启动失败' },
+      ] },
+    })
+    const report = JSON.parse((verify.content as Array<{ text: string }>)[0].text)
+    assert.equal(report.all_verified, false)
+    assert.deepEqual(report.results.map((r: { status: string }) => r.status), ['verified', 'not_in_message'])
+    assert.equal(report.results[1].found_in[0].message_id, '1')
+
+    const prompts = await client.listPrompts()
+    assert.deepEqual(prompts.prompts.map(p => p.name), ['grounded-answer'])
+    const prompt = await client.getPrompt({ name: 'grounded-answer', arguments: { question: 'How did we fix the PG volume error?' } })
+    assert.match((prompt.messages[0].content as { text: string }).text, /verify_citations/)
 
     await writeFile(
       join(inputDir, 'extra.jsonl'),
@@ -77,9 +94,9 @@ test('build-db refuses to wipe the db when the export dir has no messages', asyn
   const dbPath = join(directory, 'intel.db')
   try {
     buildIntelDb({ dbPath, exportDir: 'test/fixtures' })
-    assert.throws(() => buildIntelDb({ dbPath, exportDir: join(directory, 'missing') }), /no Telegram messages/)
+    assert.throws(() => buildIntelDb({ dbPath, exportDir: join(directory, 'missing') }), /no messages found/)
     await mkdir(join(directory, 'empty'))
-    assert.throws(() => buildIntelDb({ dbPath, exportDir: join(directory, 'empty') }), /no Telegram messages/)
+    assert.throws(() => buildIntelDb({ dbPath, exportDir: join(directory, 'empty') }), /no messages found/)
     assert.equal(queryIntelDb(dbPath, { query: 'Docker' }).hits[0].message_id, '1')
   }
   finally {
