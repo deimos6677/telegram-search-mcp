@@ -1,0 +1,14 @@
+{
+  "guild": {"id": "0", "name": "Direct Messages", "iconUrl": ""},
+  "channel": {"id": "777", "type": "GuildPublicThread", "categoryId": "776", "category": "help", "name": "postgres won't start", "topic": null},
+  "dateRange": {"after": null, "before": null},
+  "exportedAt": "2026-12-01T00:00:00+00:00",
+  "messages": [
+    {"id": "1", "type": "ChannelPinnedMessage", "timestamp": "2026-12-01T10:00:00+00:00", "content": "Pinned a message.", "author": {"id": "1", "name": "a", "nickname": "A"}},
+    {"id": "2", "type": "RecipientAdd", "timestamp": "2026-12-01T10:00:01+00:00", "content": "Added B to the group.", "author": {"id": "1", "name": "a", "nickname": "A"}},
+    {"id": "3", "type": "20", "timestamp": "2026-12-01T10:01:00+00:00", "content": "Deploy bot: staging is green, build 4821 promoted", "author": {"id": "9", "name": "deploybot", "nickname": "DeployBot", "isBot": true}, "interaction": {"id": "x", "name": "deploy", "user": {"id": "1", "name": "a"}}},
+    {"id": "4", "type": "Default", "timestamp": "2026-12-01T10:02:00+00:00", "content": "", "author": {"id": "9", "name": "deploybot", "nickname": "DeployBot", "isBot": true}, "embeds": [{"title": "Incident closed", "description": "Root cause: expired TLS certificate on the read replica", "fields": [{"name": "Owner", "value": "Priya"}]}]},
+    {"id": "5", "type": "Default", "timestamp": "2026-12-01T10:03:00+00:00", "content": "", "author": {"id": "2", "name": "b", "nickname": "B"}, "reference": {"type": "Forward", "messageId": "99", "channelId": "555", "guildId": "1"}, "forwardedMessage": {"content": "Maintenance window moved to Sunday 02:00 UTC", "embeds": []}}
+  ],
+  "messageCount": 5
+}

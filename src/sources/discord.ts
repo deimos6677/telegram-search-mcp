@@ -11,17 +11,22 @@ interface DceMessage {
   content?: string
   author?: { id?: string, name?: string, nickname?: string }
   reference?: { type?: string, messageId?: string, channelId?: string } | null
-  embeds?: Array<{ title?: string, description?: string }>
+  embeds?: Array<{ title?: string, description?: string, fields?: Array<{ name?: string, value?: string }> }>
+  forwardedMessage?: { content?: string, embeds?: DceMessage['embeds'] } | null
 }
 
 interface DceExport {
   guild?: { id?: string, name?: string }
-  channel?: { id?: string, name?: string, category?: string }
+  channel?: { id?: string, name?: string, type?: string, category?: string }
   messages?: DceMessage[]
 }
 
-// Message types that carry user-written text; joins, pins, boosts, calls etc. are skipped.
-const TEXT_TYPES = new Set(['Default', 'Reply', 'ThreadStarterMessage', 'ChatInputCommand', 'ContextMenuCommand'])
+// System message kinds (DiscordChatExporter MessageKind): their content is generated text, not something a person wrote.
+// Everything else (Default, Reply, ThreadStarterMessage, unknown/numeric kinds such as slash-command replies) is kept.
+const SYSTEM_TYPES = new Set([
+  'RecipientAdd', 'RecipientRemove', 'Call', 'ChannelNameChange', 'ChannelIconChange',
+  'ChannelPinnedMessage', 'GuildMemberJoin', 'ThreadCreated', 'PollResult',
+])
 
 /**
  * Reads DiscordChatExporter JSON exports (one channel per file).
@@ -42,16 +47,24 @@ export function isDiscordExport(data: unknown): boolean {
   return Boolean(d && typeof d === 'object' && d.channel?.id && Array.isArray(d.messages))
 }
 
-/** Text of a message: its content, or for bot posts without content, the embed title/description. */
-function messageText(msg: DceMessage): string {
-  const content = String(msg.content ?? '').trim()
-  if (content)
-    return content
-  return (msg.embeds ?? [])
-    .map(e => [e.title, e.description].filter(Boolean).join('\n'))
+function embedText(embeds: DceMessage['embeds']): string {
+  return (embeds ?? [])
+    .map(e => [e.title, e.description, ...(e.fields ?? []).map(f => [f.name, f.value].filter(Boolean).join(': '))].filter(Boolean).join('\n'))
     .filter(Boolean)
     .join('\n\n')
     .trim()
+}
+
+/** Text of a message: its content; bot posts without content -> embed text; forwards -> the forwarded text. */
+function messageText(msg: DceMessage): string {
+  const content = String(msg.content ?? '').trim()
+  const fwd = msg.forwardedMessage
+  if (fwd) {
+    const inner = String(fwd.content ?? '').trim() || embedText(fwd.embeds)
+    if (inner)
+      return content ? `${content}\n[forwarded] ${inner}` : `[forwarded] ${inner}`
+  }
+  return content || embedText(msg.embeds)
 }
 
 export function importDiscordExport(content: string, ctx: ImportContext): MessageRow[] {
@@ -71,10 +84,15 @@ export function importDiscordExport(content: string, ctx: ImportContext): Messag
     return []
   const guildId = data.guild?.id && data.guild.id !== '0' ? String(data.guild.id) : '@me'
   const guildName = data.guild?.name ?? 'Discord'
-  const chatName = ctx.chats[chatId]?.name ?? `${guildName} #${data.channel!.name ?? channelId}`
+  // Threads are exported as their own "channel"; DiscordChatExporter puts the parent channel in `category`.
+  const isThread = /Thread/.test(data.channel!.type ?? '')
+  const channelLabel = isThread && data.channel!.category
+    ? `#${data.channel!.category} › ${data.channel!.name ?? channelId}`
+    : `#${data.channel!.name ?? channelId}`
+  const chatName = ctx.chats[chatId]?.name ?? `${guildName} ${channelLabel}`
 
   for (const msg of data.messages!) {
-    if (!msg?.id || (msg.type && !TEXT_TYPES.has(msg.type)))
+    if (!msg?.id || (msg.type && SYSTEM_TYPES.has(msg.type)))
       continue
     const body = messageText(msg)
     if (!body)

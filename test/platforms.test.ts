@@ -180,3 +180,25 @@ test('verify_citations: CJK quotes need 3+ characters and match exactly', async 
     await rm(directory, { recursive: true, force: true })
   }
 })
+
+test('real-world edge cases: Discord threads/bots/forwards, WhatsApp system lines', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'receipts-edge-'))
+  const dbPath = join(directory, 'intel.db')
+  try {
+    buildIntelDb({ dbPath, discordDir: 'test/fixtures-edge', whatsappDir: 'test/fixtures-edge' })
+    const all = (source: 'discord' | 'wa') => listRecentMessages(dbPath, { source, days: 365, limit: 100 })
+
+    const dc = all('discord')
+    assert.deepEqual(dc.map(m => m.message_id).sort(), ['3', '4', '5'], 'pinned / recipient-add system messages skipped; numeric kinds kept')
+    assert.equal(dc[0].chat_name, 'Direct Messages #help › postgres won\'t start')
+    assert.match(dc.find(m => m.message_id === '4')!.text, /expired TLS certificate[\s\S]*Owner: Priya/)
+    assert.equal(dc.find(m => m.message_id === '5')!.text, '[forwarded] Maintenance window moved to Sunday 02:00 UTC')
+    assert.match(dc[0].url, /^https:\/\/discord\.com\/channels\/@me\/777\//)
+
+    const wa = all('wa').map(m => m.text).sort()
+    assert.deepEqual(wa, ['Real message with colon: still counts as a message', 'The venue is Kamp Abant, see you there'])
+  }
+  finally {
+    await rm(directory, { recursive: true, force: true })
+  }
+})

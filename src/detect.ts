@@ -34,6 +34,8 @@ interface InputFile {
 }
 
 const MAX_FILES = 20000
+const MAX_TEXT_BYTES = 512 * 1024 * 1024
+const MAX_ZIP_BYTES = 1900 * 1024 * 1024
 const SKIP_DIRS = new Set(['node_modules', '.git', '.svn', '__MACOSX'])
 const TEXT_EXT = new Set(['.json', '.jsonl', '.txt', '.html', '.htm'])
 
@@ -90,6 +92,10 @@ function gather(path: string, files: InputFile[], notes: FileReport[]) {
   }
   const ext = extname(path).toLowerCase()
   const mtime = Math.floor(st.mtimeMs / 1000)
+  if ((ext === '.zip' && st.size > MAX_ZIP_BYTES) || (TEXT_EXT.has(ext) && st.size > MAX_TEXT_BYTES)) {
+    notes.push({ file: path, format: 'unsupported', messages: 0, note: `skipped: ${Math.round(st.size / 1048576)} MB is too large (export without media)` })
+    return
+  }
   if (ext === '.zip') {
     try {
       for (const entry of readZip(readFileSync(path))) {
