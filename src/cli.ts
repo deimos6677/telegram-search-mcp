@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 
 import type { SourceFilter } from './db.ts'
 import { buildIntelDb, getIntelDbStats, queryIntelDb, readMessageContext } from './db.ts'
-import { importExports, syncWatched, userDbPath } from './import.ts'
+import { importExports, syncDiscordLive, syncWatched, userDbPath } from './import.ts'
 import { printSetup } from './setup.ts'
 import { verifyCitations } from './verify.ts'
 import { searchMessages } from './search.ts'
@@ -48,12 +48,22 @@ if (command === 'setup') {
   printSetup()
 }
 else if (command === 'sync') {
-  // Re-check watched folders once (the MCP server also does this by itself; use this from cron / Task Scheduler)
+  // Re-check watched folders and Discord live channels once (the MCP server also does this by itself;
+  // use this from cron / Task Scheduler)
   const dbPath = values.db ?? userDbPath()
   const report = syncWatched(dbPath, { configPath: values.config })
-  if (!report)
-    fail('nothing is watched yet: run `receipts import <folder> --watch` or set RECEIPTS_WATCH')
-  console.log(json ? JSON.stringify(report, null, 2) : `checked ${report.watched.length} folder(s): ${report.new_or_changed_files} new/changed file(s), ${report.added} new messages`)
+  const live = await syncDiscordLive(dbPath, { configPath: values.config })
+  if (!report && !live)
+    fail('nothing to sync: run `receipts import <folder> --watch`, set RECEIPTS_WATCH, or set DISCORD_BOT_TOKEN + RECEIPTS_DISCORD_CHANNELS')
+  if (json) {
+    console.log(JSON.stringify({ folders: report, discord_live: live }, null, 2))
+  }
+  else {
+    if (report)
+      console.log(`folders: checked ${report.watched.length}, ${report.new_or_changed_files} new/changed file(s), ${report.added} new messages`)
+    if (live)
+      console.log(`discord: ${live.channels.map(c => `${c.name} (${c.fetched} fetched)`).join(', ')}; ${live.added} new messages`)
+  }
 }
 else if (command === 'import') {
   const paths = positionals.slice(1)

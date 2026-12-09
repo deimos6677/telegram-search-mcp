@@ -13,8 +13,8 @@ import {
   readWikiNote,
   searchWiki,
 } from './db.ts'
-import type { SyncReport } from './import.ts'
-import { ensureDemoDb, importExports, syncWatched, userDbPath } from './import.ts'
+import type { DiscordLiveReport, SyncReport } from './import.ts'
+import { ensureDemoDb, importExports, syncDiscordLive, syncWatched, userDbPath } from './import.ts'
 import { verifyCitations } from './verify.ts'
 
 const wikiDir = process.env.TG_INTEL_WIKI_DIR ?? ''
@@ -33,7 +33,10 @@ let lastSyncAt = 0
 let lastSync: SyncReport | null = null
 let lastSyncError: string | undefined
 
-function maybeSync() {
+let lastDiscord: DiscordLiveReport | null = null
+let lastDiscordError: string | undefined
+
+async function maybeSync() {
   if (!allowImport || Date.now() - lastSyncAt < syncEveryMs)
     return
   lastSyncAt = Date.now()
@@ -44,15 +47,25 @@ function maybeSync() {
   catch (error) {
     lastSyncError = (error as Error).message
   }
+  // Discord live sync is network-bound: wait at most a few seconds, then answer with what we have
+  const live = syncDiscordLive(userDb)
+    .then((r) => {
+      lastDiscord = r ?? lastDiscord
+      lastDiscordError = undefined
+    })
+    .catch((error: Error) => {
+      lastDiscordError = error.message
+    })
+  await Promise.race([live, new Promise(r => setTimeout(r, 8000))])
 }
 
-function currentDb(): { path: string, demo: boolean } {
-  maybeSync()
+async function currentDb(): Promise<{ path: string, demo: boolean }> {
+  await maybeSync()
   if (hasMessages(userDb))
     return { path: userDb, demo: false }
   return { path: ensureDemoDb(), demo: true }
 }
-const db = () => currentDb().path
+const db = async () => (await currentDb()).path
 
 const server = new McpServer({ name: 'receipts', version: '0.3.0' })
 
@@ -79,7 +92,7 @@ server.tool(
     limit: z.number().int().min(1).max(100).optional().describe('Maximum hits (default 25)'),
   },
   READ_ONLY,
-  async ({ query, source, chat, sender, days, limit }) => json(queryIntelDb(db(), { query, source, chat, sender, days, limit })),
+  async ({ query, source, chat, sender, days, limit }) => json(queryIntelDb(await db(), { query, source, chat, sender, days, limit })),
 )
 
 server.tool(
@@ -94,7 +107,7 @@ server.tool(
   },
   READ_ONLY,
   async ({ chat_id, message_id, before, after }) => {
-    const ctx = readMessageContext(db(), { chat_id, message_id, before, after })
+    const ctx = readMessageContext(await db(), { chat_id, message_id, before, after })
     if (!ctx) {
       return {
         content: [{ type: 'text', text: `message not found: ${chat_id}/${message_id}` }],
@@ -116,7 +129,7 @@ server.tool(
     limit: z.number().int().min(1).max(100).optional().describe('Maximum messages (default 30)'),
   },
   READ_ONLY,
-  async ({ source, chat, days, limit }) => json(listRecentMessages(db(), { source, chat, days, limit })),
+  async ({ source, chat, days, limit }) => json(listRecentMessages(await db(), { source, chat, days, limit })),
 )
 
 server.tool(
@@ -125,7 +138,7 @@ server.tool(
   {},
   READ_ONLY,
   async () => {
-    const cur = currentDb()
+    const cur = await currentDb()
     return json({
       index: cur.demo
         ? `DEMO MODE: synthetic sample data (fictional team "Lumen"). ${allowImport ? 'To search the user\'s own chats, ask where their export files are and call import_exports (watch: true keeps that folder in sync).' : ''}`
@@ -133,6 +146,7 @@ server.tool(
       sync: allowImport
         ? { watched_folders: lastSync?.watched ?? [], last_checked: lastSync?.at ?? null, last_added: lastSync?.added ?? 0, ...(lastSyncError ? { error: lastSyncError } : {}) }
         : 'disabled (RECEIPTS_ALLOW_IMPORT=0)',
+      ...(lastDiscord || lastDiscordError ? { discord_live: { ...(lastDiscord ?? {}), ...(lastDiscordError ? { error: lastDiscordError } : {}) } } : {}),
       ...getIntelDbStats(cur.path),
     })
   },
@@ -156,7 +170,7 @@ server.tool(
     })).min(1).max(50),
   },
   READ_ONLY,
-  async ({ citations }) => json(verifyCitations(db(), citations)),
+  async ({ citations }) => json(verifyCitations(await db(), citations)),
 )
 
 if (allowImport) {
@@ -247,5 +261,5 @@ if (wikiDir && existsSync(wikiDir)) {
 }
 
 await server.connect(new StdioServerTransport())
-const started = currentDb()
+const started = await currentDb()
 console.error(`receipts MCP ready: db=${started.path}${started.demo ? ' (demo data)' : ''} wiki=${wikiDir || 'none'}`)

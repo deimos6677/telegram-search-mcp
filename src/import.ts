@@ -8,6 +8,8 @@ import type { DbBuildStats } from './db.ts'
 import { buildIntelDb, hasMessages, loadIntelConfig, openWritable, writeIndex } from './db.ts'
 import type { FileReport, SeenFiles } from './detect.ts'
 import { collectFromPaths } from './detect.ts'
+import type { FetchLike } from './sources/discord-live.ts'
+import { fetchDiscordUpdates } from './sources/discord-live.ts'
 
 /** Repo root, so default paths work no matter which directory an MCP client starts the server from. */
 export const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -179,4 +181,47 @@ export function syncWatched(dbPath: string, options: { configPath?: string } = {
   if (rows.length || hasMessages(dbPath) || seen.pending.length)
     saveWatchState(dbPath, { seen: seen.pending, synced: true })
   return { watched, new_or_changed_files: seen.pending.length, added, files: files.filter(f => f.messages > 0 || f.format !== 'unsupported'), at: new Date().toISOString() }
+}
+
+export interface DiscordLiveReport {
+  channels: Array<{ channel_id: string, name: string, fetched: number }>
+  added: number
+  at: string
+}
+
+/** Discord live sync (beta), enabled by DISCORD_BOT_TOKEN + RECEIPTS_DISCORD_CHANNELS (comma-separated channel ids). */
+export async function syncDiscordLive(dbPath: string, options: { fetchImpl?: FetchLike, configPath?: string } = {}): Promise<DiscordLiveReport | null> {
+  const token = process.env.DISCORD_BOT_TOKEN?.trim()
+  const channelIds = (process.env.RECEIPTS_DISCORD_CHANNELS ?? '').split(',').map(s => s.trim()).filter(Boolean)
+  if (!token || !channelIds.length)
+    return null
+  const config = loadIntelConfig(options.configPath)
+  let cursors: Record<string, string> = {}
+  if (existsSync(dbPath)) {
+    const db = openWritable(dbPath)
+    try {
+      const row = db.prepare('SELECT value FROM meta WHERE key = ?').get('discord_cursors') as { value?: string } | undefined
+      cursors = row?.value ? JSON.parse(row.value) : {}
+    }
+    finally {
+      db.close()
+    }
+  }
+  const result = await fetchDiscordUpdates({
+    token,
+    channelIds,
+    cursors,
+    chats: config.chats,
+    backfill: Number(process.env.RECEIPTS_DISCORD_BACKFILL ?? 1000),
+    fetchImpl: options.fetchImpl,
+  })
+  const added = result.rows.length ? writeIndex(dbPath, result.rows, 'merge').added : 0
+  const db = openWritable(dbPath)
+  try {
+    db.prepare('INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)').run('discord_cursors', JSON.stringify(result.cursors))
+  }
+  finally {
+    db.close()
+  }
+  return { channels: result.channels, added, at: new Date().toISOString() }
 }
