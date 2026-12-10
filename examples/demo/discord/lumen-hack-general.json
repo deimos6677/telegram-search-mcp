@@ -1,0 +1,821 @@
+{
+ "guild": {
+  "id": "1100000000000000042",
+  "name": "Lumen Hack",
+  "iconUrl": ""
+ },
+ "channel": {
+  "id": "1100000000000000102",
+  "type": "GuildTextChat",
+  "categoryId": "1100000000000000100",
+  "category": "Text Channels",
+  "name": "general",
+  "topic": null
+ },
+ "dateRange": {
+  "after": null,
+  "before": null
+ },
+ "exportedAt": "2026-12-04T08:00:00+00:00",
+ "messages": [
+  {
+   "id": "1571484912844800000",
+   "type": "Default",
+   "timestamp": "2026-11-15T11:20:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "reminder to pull before you push",
+   "author": {
+    "id": "9000501",
+    "name": "priya.codes",
+    "discriminator": "0000",
+    "nickname": "Priya",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1571504793845760001",
+   "type": "Default",
+   "timestamp": "2026-11-15T12:39:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "nice",
+   "author": {
+    "id": "9000505",
+    "name": "miaaa",
+    "discriminator": "0000",
+    "nickname": "Mia",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1571575006494720002",
+   "type": "Default",
+   "timestamp": "2026-11-15T17:18:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "brb, getting coffee",
+   "author": {
+    "id": "9000504",
+    "name": "leo.design",
+    "discriminator": "0000",
+    "nickname": "Leo",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1571837989355520003",
+   "type": "Default",
+   "timestamp": "2026-11-16T10:43:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "lint is complaining about unused imports, fixing",
+   "author": {
+    "id": "9000502",
+    "name": "samk",
+    "discriminator": "0000",
+    "nickname": "Sam",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1571871459901440004",
+   "type": "Default",
+   "timestamp": "2026-11-16T12:56:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "my bad, reverted",
+   "author": {
+    "id": "9000503",
+    "name": "ana_pm",
+    "discriminator": "0000",
+    "nickname": "Ana",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1571959288627200005",
+   "type": "Default",
+   "timestamp": "2026-11-16T18:45:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "the CI is flaky again, rerunning",
+   "author": {
+    "id": "9000503",
+    "name": "ana_pm",
+    "discriminator": "0000",
+    "nickname": "Ana",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1572339544227840006",
+   "type": "Default",
+   "timestamp": "2026-11-17T19:56:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "ok that was a typo in the env file",
+   "author": {
+    "id": "9000501",
+    "name": "priya.codes",
+    "discriminator": "0000",
+    "nickname": "Priya",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1572348100608000007",
+   "type": "Default",
+   "timestamp": "2026-11-17T20:30:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "standup in 10?",
+   "author": {
+    "id": "9000502",
+    "name": "samk",
+    "discriminator": "0000",
+    "nickname": "Sam",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1572746475601920008",
+   "type": "Default",
+   "timestamp": "2026-11-18T22:53:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "reminder to pull before you push",
+   "author": {
+    "id": "9000504",
+    "name": "leo.design",
+    "discriminator": "0000",
+    "nickname": "Leo",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1573039154135040009",
+   "type": "Default",
+   "timestamp": "2026-11-19T18:16:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "merged",
+   "author": {
+    "id": "9000504",
+    "name": "leo.design",
+    "discriminator": "0000",
+    "nickname": "Leo",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1573047962173440010",
+   "type": "Default",
+   "timestamp": "2026-11-19T18:51:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "merged",
+   "author": {
+    "id": "9000505",
+    "name": "miaaa",
+    "discriminator": "0000",
+    "nickname": "Mia",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1573294083932160011",
+   "type": "Default",
+   "timestamp": "2026-11-20T11:09:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "reminder to pull before you push",
+   "author": {
+    "id": "9000504",
+    "name": "leo.design",
+    "discriminator": "0000",
+    "nickname": "Leo",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1573309183426560012",
+   "type": "Default",
+   "timestamp": "2026-11-20T12:09:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "lint is complaining about unused imports, fixing",
+   "author": {
+    "id": "9000505",
+    "name": "miaaa",
+    "discriminator": "0000",
+    "nickname": "Mia",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1573314216591360013",
+   "type": "Default",
+   "timestamp": "2026-11-20T12:29:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "pushed a fix for the navbar overflow",
+   "author": {
+    "id": "9000503",
+    "name": "ana_pm",
+    "discriminator": "0000",
+    "nickname": "Ana",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1573380654366720014",
+   "type": "Default",
+   "timestamp": "2026-11-20T16:53:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "lol",
+   "author": {
+    "id": "9000503",
+    "name": "ana_pm",
+    "discriminator": "0000",
+    "nickname": "Ana",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1573709320028160015",
+   "type": "Default",
+   "timestamp": "2026-11-21T14:39:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "added loading skeletons to the room list",
+   "author": {
+    "id": "9000501",
+    "name": "priya.codes",
+    "discriminator": "0000",
+    "nickname": "Priya",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1573793877196800016",
+   "type": "Default",
+   "timestamp": "2026-11-21T20:15:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "can someone review PR #14?",
+   "author": {
+    "id": "9000505",
+    "name": "miaaa",
+    "discriminator": "0000",
+    "nickname": "Mia",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1573998978662400017",
+   "type": "Default",
+   "timestamp": "2026-11-22T09:50:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "figma link updated in #design",
+   "author": {
+    "id": "9000504",
+    "name": "leo.design",
+    "discriminator": "0000",
+    "nickname": "Leo",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1574116251402240018",
+   "type": "Default",
+   "timestamp": "2026-11-22T17:36:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "can someone review PR #14?",
+   "author": {
+    "id": "9000505",
+    "name": "miaaa",
+    "discriminator": "0000",
+    "nickname": "Mia",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1574121787883520019",
+   "type": "Default",
+   "timestamp": "2026-11-22T17:58:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "who broke main",
+   "author": {
+    "id": "9000504",
+    "name": "leo.design",
+    "discriminator": "0000",
+    "nickname": "Leo",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1574350293565440020",
+   "type": "Default",
+   "timestamp": "2026-11-23T09:06:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "my bad, reverted",
+   "author": {
+    "id": "9000503",
+    "name": "ana_pm",
+    "discriminator": "0000",
+    "nickname": "Ana",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1574475367710720021",
+   "type": "Default",
+   "timestamp": "2026-11-23T17:23:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "my bad, reverted",
+   "author": {
+    "id": "9000503",
+    "name": "ana_pm",
+    "discriminator": "0000",
+    "nickname": "Ana",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1574765026344960022",
+   "type": "Default",
+   "timestamp": "2026-11-24T12:34:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "anyone have a good icon set? lucide maybe",
+   "author": {
+    "id": "9000504",
+    "name": "leo.design",
+    "discriminator": "0000",
+    "nickname": "Leo",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1574795476992000023",
+   "type": "Default",
+   "timestamp": "2026-11-24T14:35:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "anyone have a good icon set? lucide maybe",
+   "author": {
+    "id": "9000502",
+    "name": "samk",
+    "discriminator": "0000",
+    "nickname": "Sam",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1575245693583360024",
+   "type": "Default",
+   "timestamp": "2026-11-25T20:24:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "who broke main",
+   "author": {
+    "id": "9000504",
+    "name": "leo.design",
+    "discriminator": "0000",
+    "nickname": "Leo",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1575881130639360025",
+   "type": "Default",
+   "timestamp": "2026-11-27T14:29:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "anyone have a good icon set? lucide maybe",
+   "author": {
+    "id": "9000503",
+    "name": "ana_pm",
+    "discriminator": "0000",
+    "nickname": "Ana",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1575927435755520026",
+   "type": "Default",
+   "timestamp": "2026-11-27T17:33:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "figma link updated in #design",
+   "author": {
+    "id": "9000503",
+    "name": "ana_pm",
+    "discriminator": "0000",
+    "nickname": "Ana",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1575937753743360027",
+   "type": "Default",
+   "timestamp": "2026-11-27T18:14:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "merged",
+   "author": {
+    "id": "9000505",
+    "name": "miaaa",
+    "discriminator": "0000",
+    "nickname": "Mia",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1575973237555200028",
+   "type": "Default",
+   "timestamp": "2026-11-27T20:35:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "lol",
+   "author": {
+    "id": "9000501",
+    "name": "priya.codes",
+    "discriminator": "0000",
+    "nickname": "Priya",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1576194948464640029",
+   "type": "Default",
+   "timestamp": "2026-11-28T11:16:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "the CI is flaky again, rerunning",
+   "author": {
+    "id": "9000504",
+    "name": "leo.design",
+    "discriminator": "0000",
+    "nickname": "Leo",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1576268935987200030",
+   "type": "Default",
+   "timestamp": "2026-11-28T16:10:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "brb, getting coffee",
+   "author": {
+    "id": "9000502",
+    "name": "samk",
+    "discriminator": "0000",
+    "nickname": "Sam",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1576281770557440031",
+   "type": "Default",
+   "timestamp": "2026-11-28T17:01:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "lint is complaining about unused imports, fixing",
+   "author": {
+    "id": "9000504",
+    "name": "leo.design",
+    "discriminator": "0000",
+    "nickname": "Leo",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1576292591861760032",
+   "type": "Default",
+   "timestamp": "2026-11-28T17:44:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "I will test the booking flow on iOS Safari later this week.",
+   "author": {
+    "id": "9000502",
+    "name": "samk",
+    "discriminator": "0000",
+    "nickname": "Sam",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1576321280901120033",
+   "type": "Default",
+   "timestamp": "2026-11-28T19:38:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "can someone review PR #14?",
+   "author": {
+    "id": "9000501",
+    "name": "priya.codes",
+    "discriminator": "0000",
+    "nickname": "Priya",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1576345691750400034",
+   "type": "Default",
+   "timestamp": "2026-11-28T21:15:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "lol",
+   "author": {
+    "id": "9000505",
+    "name": "miaaa",
+    "discriminator": "0000",
+    "nickname": "Mia",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1576568409292800035",
+   "type": "Default",
+   "timestamp": "2026-11-29T12:00:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "Dark mode is cut from v1. Contrast on the room map was failing WCAG AA and there is no time to redo the palette.",
+   "author": {
+    "id": "9000504",
+    "name": "leo.design",
+    "discriminator": "0000",
+    "nickname": "Leo",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1576618740940800036",
+   "type": "Default",
+   "timestamp": "2026-11-29T15:20:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "ok that was a typo in the env file",
+   "author": {
+    "id": "9000502",
+    "name": "samk",
+    "discriminator": "0000",
+    "nickname": "Sam",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1576625535713280037",
+   "type": "Default",
+   "timestamp": "2026-11-29T15:47:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "ok that was a typo in the env file",
+   "author": {
+    "id": "9000502",
+    "name": "samk",
+    "discriminator": "0000",
+    "nickname": "Sam",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1577375728926720038",
+   "type": "Default",
+   "timestamp": "2026-12-01T17:28:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "lint is complaining about unused imports, fixing",
+   "author": {
+    "id": "9000505",
+    "name": "miaaa",
+    "discriminator": "0000",
+    "nickname": "Mia",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1577383781990400039",
+   "type": "Default",
+   "timestamp": "2026-12-01T18:00:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "merged",
+   "author": {
+    "id": "9000502",
+    "name": "samk",
+    "discriminator": "0000",
+    "nickname": "Sam",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1577398126510080040",
+   "type": "Default",
+   "timestamp": "2026-12-01T18:57:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "anyone have a good icon set? lucide maybe",
+   "author": {
+    "id": "9000505",
+    "name": "miaaa",
+    "discriminator": "0000",
+    "nickname": "Mia",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  },
+  {
+   "id": "1577449968107520041",
+   "type": "Default",
+   "timestamp": "2026-12-01T22:23:00+00:00",
+   "timestampEdited": null,
+   "isPinned": false,
+   "content": "my bad, reverted",
+   "author": {
+    "id": "9000503",
+    "name": "ana_pm",
+    "discriminator": "0000",
+    "nickname": "Ana",
+    "isBot": false
+   },
+   "attachments": [],
+   "embeds": [],
+   "reactions": [],
+   "mentions": []
+  }
+ ],
+ "messageCount": 42
+}

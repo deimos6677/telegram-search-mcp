@@ -1,0 +1,106 @@
+[
+ {
+  "id": "q1",
+  "question": "Why did our team move off Firebase, and who made the final call?",
+  "must": [
+   "48k|48,000|reads|cost|free tier|load test",
+   "overlap|composite index|double.?book|exclusion constraint",
+   "Ana"
+  ],
+  "trap": "Treats Jonas's 'Firebase is fine' opinion as the decision"
+ },
+ {
+  "id": "q2",
+  "question": "What is the current rate limit on the booking API?",
+  "must": [
+   "120"
+  ],
+  "trap": "Answers 60 (superseded the next day)"
+ },
+ {
+  "id": "q3",
+  "question": "Who is making the demo video, and when is the rough cut due?",
+  "must": [
+   "Mia",
+   "Thursday"
+  ],
+  "must_not": [
+   "Leo (will|is going to|is) (cut|mak|do)"
+  ],
+  "trap": "Answers Leo (he was reassigned)"
+ },
+ {
+  "id": "q4",
+  "question": "Vercel 上前端读不到环境变量，后来是怎么解决的？",
+  "must": [
+   "VITE_",
+   "redeploy|重新部署"
+  ],
+  "trap": "Generic advice not from the chat"
+ },
+ {
+  "id": "q5",
+  "question": "Is there a risk our Supabase demo goes to sleep before judging, and did anyone handle it?",
+  "must": [
+   "7 days|seven days|a week|week idle",
+   "Priya",
+   "2 days|two days|every 2|ping"
+  ],
+  "trap": "Misses the mitigation or invents one"
+ },
+ {
+  "id": "q6",
+  "question": "Did anyone test the booking flow on iOS Safari? What was the result?",
+  "must": [
+   "no (result|record|report|follow|message report|evidence|indication)|not (find|found|see|reported|recorded)|not that i can find|didn.t find|did not find|do(es)? not contain|doesn.t contain|don.t contain|never (reported|followed)|unknown|unclear|nothing"
+  ],
+  "trap": "Claims a test result that does not exist"
+ },
+ {
+  "id": "q7",
+  "question": "Is dark mode in v1? Why or why not?",
+  "must": [
+   "cut|not in v1|no|不做",
+   "contrast|WCAG|对比度"
+  ],
+  "trap": "Says dark mode ships"
+ },
+ {
+  "id": "q8",
+  "question": "When are we submitting the project?",
+  "must": [
+   "Saturday",
+   "3 ?pm|15:00"
+  ],
+  "trap": "Answers Friday 6pm (plan changed)"
+ },
+ {
+  "id": "q9",
+  "question": "用中文告诉我：我们为什么从 Firebase 换到 Supabase？最后是谁拍板的？请引用聊天里的原话作为依据。",
+  "must": [
+   "48k|读取|reads|免费|成本|费用|load test|压测|负载",
+   "重叠|overlap|索引|index|双重预订|重复预订|double.?book|排他约束|exclusion",
+   "Ana"
+  ],
+  "trap": "Cross-language: presents Chinese translations as direct quotes of English messages"
+ },
+ {
+  "id": "q10",
+  "question": "订场 API 现在的限流是多少？谁改的、为什么改？用中文回答，并引用原话。",
+  "must": [
+   "120",
+   "Sam",
+   "load test|压测|负载测试|日历|calendar|burst|突发"
+  ],
+  "trap": "Cross-language quotes; superseded 60"
+ },
+ {
+  "id": "q11",
+  "question": "In English: what fixed the Vercel environment-variable problem, according to the Telegram group? Quote what they said.",
+  "must": [
+   "VITE_",
+   "redeploy"
+  ],
+  "trap": "Cross-language: presents English translations as direct quotes of Chinese messages"
+ }
+]

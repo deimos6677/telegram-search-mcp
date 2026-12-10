@@ -1,9 +1,9 @@
 ---
-name: telegram-search-mcp
-description: Query a local SQLite index of exported Telegram groups and X posts, plus an optional Obsidian knowledge base, through MCP. Use when the user asks what a group said about a topic, wants evidence from exported chats, or asks to trace a claim back to original messages.
+name: receipts
+description: Answer questions from the user's own exported chats (Telegram, Discord, WhatsApp) and saved X posts through the Receipts MCP server, with every quote machine-verified. Use when the user asks what a group said, decided or promised, wants evidence from their chats, or asks to trace a claim back to original messages.
 ---
 
-# telegram-search-mcp
+# Receipts
 
 This skill answers questions from a **local snapshot** (`intel.db`). It does
 not fetch new messages and does not prove that a claim is true.
@@ -21,8 +21,11 @@ not fetch new messages and does not prove that a claim is true.
    `recent_messages`.
 4. Before answering, call `read_context(chat_id, message_id)` on the key hits.
    A keyword hit can be a question, a joke, or an advertisement.
-5. Cite the source (group or X handle), `message_id`, time, and sender. Quote
+5. Cite the source (chat or X handle), `message_id`, time, and sender. Quote
    the original text; do not turn a paraphrase into a quotation.
+6. Call `verify_citations` with every quote before answering. Fix or drop any
+   quote that is not `verified` (use `actual` / `found_in`), re-run until
+   `all_verified` is true, then show a "Receipts" list with links.
 
 ## Rules
 

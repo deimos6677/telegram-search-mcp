@@ -1,0 +1,11 @@
+{
+  "name": "Rust Learners",
+  "type": "public_supergroup",
+  "id": 1777000001,
+  "messages": [
+    {"id": 10, "type": "service", "date": "2026-11-20T10:00:00", "date_unixtime": "1795168800", "actor": "Mia", "actor_id": "user501", "action": "invite_members", "text": ""},
+    {"id": 11, "type": "message", "date": "2026-11-20T10:01:00", "date_unixtime": "1795168860", "from": "Mia", "from_id": "user501", "text": ["Does anyone know why ", {"type": "code", "text": "cargo build"}, " fails with linker cc not found?"]},
+    {"id": 12, "type": "message", "date": "2026-11-20T10:03:00", "date_unixtime": "1795168980", "from": "Jonas", "from_id": "user502", "reply_to_message_id": 11, "text": "Install build-essential first, the linker comes with gcc."},
+    {"id": 13, "type": "message", "date": "2026-11-20T10:04:00", "date_unixtime": "1795169040", "from": "Mia", "from_id": "user501", "photo": "(File not included)", "text": ""}
+  ]
+}

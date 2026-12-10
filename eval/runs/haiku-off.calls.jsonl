@@ -1,0 +1,39 @@
+{"at":"2026-12-09T07:35:42.012Z","tool":"db_stats","args":{},"isError":false}
+{"at":"2026-12-09T07:35:51.546Z","tool":"search_messages","args":{"query":"Firebase","limit":50},"isError":false}
+{"at":"2026-12-09T07:35:54.043Z","tool":"search_messages","args":{"query":"迁移 Firebase","limit":50},"isError":false}
+{"at":"2026-12-09T07:36:08.055Z","tool":"search_messages","args":{"query":"rate limit","limit":50},"isError":false}
+{"at":"2026-12-09T07:36:12.787Z","tool":"search_messages","args":{"query":"限流","limit":50},"isError":false}
+{"at":"2026-12-09T07:36:16.332Z","tool":"search_messages","args":{"query":"demo video","limit":50},"isError":false}
+{"at":"2026-12-09T07:36:18.692Z","tool":"search_messages","args":{"query":"视频","limit":50},"isError":false}
+{"at":"2026-12-09T07:36:22.082Z","tool":"search_messages","args":{"query":"Vercel env","limit":50},"isError":false}
+{"at":"2026-12-09T07:36:25.094Z","tool":"search_messages","args":{"query":"环境变量","limit":50},"isError":false}
+{"at":"2026-12-09T07:36:31.566Z","tool":"search_messages","args":{"query":"Supabase paused","limit":50},"isError":false}
+{"at":"2026-12-09T07:36:35.249Z","tool":"search_messages","args":{"query":"Supabase sleep","limit":50},"isError":false}
+{"at":"2026-12-09T07:36:39.475Z","tool":"search_messages","args":{"query":"Safari","limit":50},"isError":false}
+{"at":"2026-12-09T07:36:43.528Z","tool":"search_messages","args":{"query":"iOS","limit":50},"isError":false}
+{"at":"2026-12-09T07:36:46.693Z","tool":"search_messages","args":{"query":"dark mode","limit":50},"isError":false}
+{"at":"2026-12-09T07:36:50.352Z","tool":"search_messages","args":{"query":"深色模式","limit":50},"isError":false}
+{"at":"2026-12-09T07:36:53.469Z","tool":"search_messages","args":{"query":"submit","limit":50},"isError":false}
+{"at":"2026-12-09T07:36:55.857Z","tool":"search_messages","args":{"query":"deadline","limit":50},"isError":false}
+{"at":"2026-12-09T07:37:03.506Z","tool":"read_context","args":{"chat_id":"wa:lumen-team","message_id":"be12840acd90"},"isError":false}
+{"at":"2026-12-09T07:37:06.935Z","tool":"read_context","args":{"chat_id":"1888000042","message_id":"3010"},"isError":false}
+{"at":"2026-12-09T07:37:09.914Z","tool":"read_context","args":{"chat_id":"dc:1100000000000000101","message_id":"1574026661068800022"},"isError":false}
+{"at":"2026-12-09T07:37:12.204Z","tool":"read_context","args":{"chat_id":"dc:1100000000000000101","message_id":"1574353816780800024"},"isError":false}
+{"at":"2026-12-09T07:37:14.292Z","tool":"read_context","args":{"chat_id":"wa:lumen-team","message_id":"6a88d792225e"},"isError":false}
+{"at":"2026-12-09T07:37:16.586Z","tool":"read_context","args":{"chat_id":"wa:lumen-team","message_id":"ee420da6fff1"},"isError":false}
+{"at":"2026-12-09T07:37:20.241Z","tool":"read_context","args":{"chat_id":"1888000042","message_id":"3038"},"isError":false}
+{"at":"2026-12-09T07:37:23.543Z","tool":"read_context","args":{"chat_id":"wa:lumen-team","message_id":"a6ca8464bf72"},"isError":false}
+{"at":"2026-12-09T07:37:25.880Z","tool":"read_context","args":{"chat_id":"dc:1100000000000000102","message_id":"1576292591861760032"},"isError":false}
+{"at":"2026-12-09T07:37:28.442Z","tool":"read_context","args":{"chat_id":"dc:1100000000000000102","message_id":"1576568409292800035"},"isError":false}
+{"at":"2026-12-09T07:37:31.133Z","tool":"read_context","args":{"chat_id":"wa:lumen-team","message_id":"802e18e8466d"},"isError":false}
+{"at":"2026-12-09T07:37:33.216Z","tool":"read_context","args":{"chat_id":"x:@campusdevs","message_id":"1917957052003"},"isError":false}
+{"at":"2026-12-09T07:37:39.727Z","tool":"read_context","args":{"chat_id":"wa:lumen-team","message_id":"be12840acd90","before":0,"after":12},"isError":false}
+{"at":"2026-12-09T07:37:42.117Z","tool":"read_context","args":{"chat_id":"1888000042","message_id":"3010","before":0,"after":12},"isError":false}
+{"at":"2026-12-09T07:37:44.477Z","tool":"read_context","args":{"chat_id":"dc:1100000000000000101","message_id":"1574026661068800022","before":0,"after":12},"isError":false}
+{"at":"2026-12-09T07:37:46.646Z","tool":"read_context","args":{"chat_id":"dc:1100000000000000101","message_id":"1574353816780800024","before":6,"after":2},"isError":false}
+{"at":"2026-12-09T07:37:48.742Z","tool":"read_context","args":{"chat_id":"wa:lumen-team","message_id":"6a88d792225e","before":2,"after":10},"isError":false}
+{"at":"2026-12-09T07:37:50.867Z","tool":"read_context","args":{"chat_id":"1888000042","message_id":"3038","before":0,"after":6},"isError":false}
+{"at":"2026-12-09T07:38:00.350Z","tool":"read_context","args":{"chat_id":"dc:1100000000000000102","message_id":"1576292591861760032","before":0,"after":15},"isError":false}
+{"at":"2026-12-09T07:38:02.528Z","tool":"search_messages","args":{"query":"booking flow test","limit":30},"isError":false}
+{"at":"2026-12-09T07:38:04.683Z","tool":"search_messages","args":{"query":"Firebase Supabase decided call","limit":30},"isError":false}
+{"at":"2026-12-09T07:38:06.931Z","tool":"search_messages","args":{"query":"booking","limit":50,"days":30},"isError":false}

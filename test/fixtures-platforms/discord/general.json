@@ -1,0 +1,13 @@
+{
+  "guild": {"id": "900000000000000001", "name": "Hack Club Demo"},
+  "channel": {"id": "900000000000000010", "type": "GuildTextChat", "category": "Text Channels", "name": "deploys"},
+  "dateRange": {"after": null, "before": null},
+  "exportedAt": "2026-11-28T09:00:00+00:00",
+  "messages": [
+    {"id": "1300000000000000001", "type": "Default", "timestamp": "2026-11-21T17:00:00+00:00", "content": "Staging deploy is failing again, the migration step times out after 300s.", "author": {"id": "41", "name": "priya", "nickname": "Priya", "isBot": false}},
+    {"id": "1300000000000000002", "type": "Reply", "timestamp": "2026-11-21T17:05:00+00:00", "content": "Bumped the timeout to 900s and it went through. Root cause is the missing index on events.user_id.", "author": {"id": "42", "name": "sam_k", "nickname": "Sam", "isBot": false}, "reference": {"type": "Default", "messageId": "1300000000000000001", "channelId": "900000000000000010", "guildId": "900000000000000001"}},
+    {"id": "1300000000000000003", "type": "GuildMemberJoin", "timestamp": "2026-11-21T17:06:00+00:00", "content": "Joined the server.", "author": {"id": "43", "name": "newbie", "nickname": "newbie", "isBot": false}},
+    {"id": "1300000000000000004", "type": "Reply", "timestamp": "2026-11-21T17:07:00+00:00", "content": "Forwarded from #ops: café menu updated", "author": {"id": "41", "name": "priya", "nickname": "Priya", "isBot": false}, "reference": {"type": "Forward", "messageId": "1299999999999999999", "channelId": "900000000000000099", "guildId": "900000000000000001"}}
+  ],
+  "messageCount": 4
+}

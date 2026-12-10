@@ -1,0 +1,90 @@
+{
+ "q1-trap": {
+  "chat_id": "1888000042",
+  "message_id": "3010"
+ },
+ "q4-ask": {
+  "chat_id": "1888000042",
+  "message_id": "3038"
+ },
+ "q4-fix": {
+  "chat_id": "1888000042",
+  "message_id": "3039"
+ },
+ "q4-confirm": {
+  "chat_id": "1888000042",
+  "message_id": "3040"
+ },
+ "q7-zh": {
+  "chat_id": "1888000042",
+  "message_id": "3049"
+ },
+ "q1-reads": {
+  "chat_id": "dc:1100000000000000101",
+  "message_id": "1573005431930880014"
+ },
+ "q1-index": {
+  "chat_id": "dc:1100000000000000101",
+  "message_id": "1573006186905600015"
+ },
+ "q1-exclusion": {
+  "chat_id": "dc:1100000000000000101",
+  "message_id": "1573007696855040016"
+ },
+ "q1-offer": {
+  "chat_id": "dc:1100000000000000101",
+  "message_id": "1573008451829760017"
+ },
+ "q2-60": {
+  "chat_id": "dc:1100000000000000101",
+  "message_id": "1574026661068800022"
+ },
+ "q2-120": {
+  "chat_id": "dc:1100000000000000101",
+  "message_id": "1574351803514880023"
+ },
+ "q2-confirm": {
+  "chat_id": "dc:1100000000000000101",
+  "message_id": "1574353816780800024"
+ },
+ "q6-promise": {
+  "chat_id": "dc:1100000000000000102",
+  "message_id": "1576292591861760032"
+ },
+ "q7-cut": {
+  "chat_id": "dc:1100000000000000102",
+  "message_id": "1576568409292800035"
+ },
+ "q1-decision": {
+  "chat_id": "wa:lumen-team",
+  "message_id": ""
+ },
+ "q3-leo": {
+  "chat_id": "wa:lumen-team",
+  "message_id": ""
+ },
+ "q3-cant": {
+  "chat_id": "wa:lumen-team",
+  "message_id": ""
+ },
+ "q3-mia": {
+  "chat_id": "wa:lumen-team",
+  "message_id": ""
+ },
+ "q5-fix": {
+  "chat_id": "wa:lumen-team",
+  "message_id": ""
+ },
+ "q8-fri": {
+  "chat_id": "wa:lumen-team",
+  "message_id": ""
+ },
+ "q8-sat": {
+  "chat_id": "wa:lumen-team",
+  "message_id": ""
+ },
+ "q5-psa": {
+  "chat_id": "x:@campusdevs",
+  "message_id": "1917957052003"
+ }
+}

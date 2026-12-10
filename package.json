@@ -1,16 +1,20 @@
 {
   "name": "telegram-search-mcp",
-  "version": "0.2.0",
-  "description": "Local-first, read-only MCP server and SQLite FTS5 search engine for exported Telegram chats, X posts, and Obsidian vaults.",
+  "version": "0.3.0",
+  "description": "Receipts: local-first, read-only MCP server that lets your AI search your own Telegram, Discord, WhatsApp and X exports, and machine-verifies every quote it shows you.",
   "type": "module",
   "license": "MIT",
   "keywords": [
-    "telegram",
     "mcp",
     "model-context-protocol",
+    "telegram",
+    "discord",
+    "whatsapp",
+    "twitter",
+    "citations",
+    "grounding",
     "sqlite",
     "fts5",
-    "obsidian",
     "local-first",
     "search"
   ],
@@ -23,15 +27,34 @@
     "query-db": "tsx src/cli.ts query-db",
     "index": "tsx src/cli.ts index",
     "search": "tsx src/cli.ts search",
-    "mcp": "tsx src/mcp-server.ts"
+    "mcp": "node bin/receipts.mjs mcp",
+    "verify": "tsx src/cli.ts verify",
+    "demo:data": "tsx scripts/make-demo-data.ts",
+    "demo": "tsx src/cli.ts build-db --db data/demo.db --input examples/demo/telegram --discord-dir examples/demo/discord --whatsapp-dir examples/demo/whatsapp --x-dir examples/demo/x",
+    "setup": "node bin/receipts.mjs setup",
+    "import": "node bin/receipts.mjs import"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "zod": "^3.25.0"
+    "zod": "^3.25.0",
+    "tsx": "^4.19.0"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
-    "tsx": "^4.19.0",
     "typescript": "^5.6.0"
-  }
+  },
+  "bin": {
+    "receipts": "bin/receipts.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "examples",
+    "scripts",
+    "AGENTS.md",
+    "SKILL.md",
+    "README.md",
+    "README_zh.md",
+    "LICENSE"
+  ]
 }
